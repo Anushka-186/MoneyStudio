@@ -145,6 +145,7 @@ export default function Home() {
         isOpen={isAddClientOpen}
         onOpenChange={setAddClientOpen}
         onAddClient={handleAddClient}
+        clients={clients}
       />
       <AddTransactionDialog
         isOpen={isAddTransactionOpen}
