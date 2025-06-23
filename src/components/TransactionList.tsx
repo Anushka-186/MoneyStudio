@@ -121,7 +121,10 @@ export function TransactionList({ transactions, onUpdateStatus, onAddPayment, on
                 <TableCell>
                   <div className="font-medium">{t.clientName}</div>
                   <div className="hidden text-sm text-muted-foreground md:inline">
-                    Total: {formatCurrency(t.principal + t.interest)}
+                    Principal: {formatCurrency(t.principal)}
+                  </div>
+                  <div className="hidden text-sm text-muted-foreground md:inline">
+                    Interest: {formatCurrency(t.interest)} {t.interestRate != null ? `(${t.interestRate}% p.a.)` : ''}
                   </div>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{formatDate(t.dueDate)}</TableCell>

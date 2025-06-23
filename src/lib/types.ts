@@ -19,6 +19,8 @@ export interface Transaction {
   dueDate: Date;
   status: 'pending' | 'paid';
   payments?: Payment[];
+  interestType?: 'amount' | 'rate';
+  interestRate?: number;
 }
 
 export interface TransactionWithClient extends Transaction {

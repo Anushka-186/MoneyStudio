@@ -99,8 +99,20 @@ export function AddTransactionDialog({
     let interest = 0;
     if (data.interestType === 'amount' && data.interestAmount !== undefined) {
       interest = data.interestAmount;
-    } else if (data.interestType === 'rate' && data.interestRate !== undefined) {
-      interest = (data.principal * data.interestRate) / 100;
+    } else if (data.interestType === 'rate' && data.interestRate !== undefined && data.dueDate) {
+      const startDate = new Date();
+      startDate.setHours(0, 0, 0, 0);
+
+      const dueDate = new Date(data.dueDate);
+      dueDate.setHours(0, 0, 0, 0);
+
+      if (dueDate.getTime() > startDate.getTime()) {
+        const timeDiff = dueDate.getTime() - startDate.getTime();
+        const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+        const annualRateAsDecimal = data.interestRate / 100;
+        
+        interest = data.principal * annualRateAsDecimal * (daysDiff / 365);
+      }
     }
 
     onAddTransaction({ 
@@ -108,7 +120,9 @@ export function AddTransactionDialog({
         principal: data.principal,
         interest,
         dueDate: data.dueDate,
-        status: 'pending' 
+        status: 'pending',
+        interestType: data.interestType,
+        interestRate: data.interestRate
     });
 
     toast({
@@ -226,7 +240,7 @@ export function AddTransactionDialog({
                 name="interestRate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Interest Rate (%)</FormLabel>
+                    <FormLabel>Interest Rate (% per year)</FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="10" {...field} />
                     </FormControl>
