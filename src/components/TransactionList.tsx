@@ -24,7 +24,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FileDown, MoreHorizontal, CheckCircle, XCircle } from "lucide-react";
+import { FileDown, MoreHorizontal, CheckCircle, XCircle, Wallet } from "lucide-react";
 import type { TransactionWithClient } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -32,9 +32,10 @@ import { useToast } from "@/hooks/use-toast";
 type TransactionListProps = {
   transactions: TransactionWithClient[];
   onUpdateStatus: (id: string, status: 'paid' | 'pending') => void;
+  onAddPayment: (id: string) => void;
 };
 
-export function TransactionList({ transactions, onUpdateStatus }: TransactionListProps) {
+export function TransactionList({ transactions, onUpdateStatus, onAddPayment }: TransactionListProps) {
   const { toast } = useToast();
 
   const handleExport = () => {
@@ -47,16 +48,23 @@ export function TransactionList({ transactions, onUpdateStatus }: TransactionLis
       return;
     }
 
-    const headers = ['Client Name', 'Due Date', 'Principal', 'Interest', 'Total Amount'];
+    const headers = ['Client Name', 'Due Date', 'Principal', 'Interest', 'Total Amount', 'Paid Amount', 'Remaining Balance'];
     const csvContent = [
       headers.join(','),
-      ...outstanding.map(t => [
-        `"${t.clientName.replace(/"/g, '""')}"`,
-        formatDate(t.dueDate),
-        t.principal,
-        t.interest,
-        t.principal + t.interest
-      ].join(','))
+      ...outstanding.map(t => {
+        const totalAmount = t.principal + t.interest;
+        const paidAmount = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
+        const remainingBalance = totalAmount - paidAmount;
+        return [
+          `"${t.clientName.replace(/"/g, '""')}"`,
+          formatDate(t.dueDate),
+          t.principal,
+          t.interest,
+          totalAmount,
+          paidAmount,
+          remainingBalance
+        ].join(',')
+      })
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -95,7 +103,7 @@ export function TransactionList({ transactions, onUpdateStatus }: TransactionLis
             <TableRow>
               <TableHead>Client</TableHead>
               <TableHead className="hidden md:table-cell">Due Date</TableHead>
-              <TableHead className="text-right">Total</TableHead>
+              <TableHead className="text-right">Remaining</TableHead>
               <TableHead className="text-center">Status</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
@@ -103,16 +111,19 @@ export function TransactionList({ transactions, onUpdateStatus }: TransactionLis
             </TableRow>
           </TableHeader>
           <TableBody>
-            {transactions.map((t) => (
+            {transactions.map((t) => {
+              const totalPayments = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
+              const remainingBalance = t.principal + t.interest - totalPayments;
+              return (
               <TableRow key={t.id}>
                 <TableCell>
                   <div className="font-medium">{t.clientName}</div>
                   <div className="hidden text-sm text-muted-foreground md:inline">
-                    Principal: {formatCurrency(t.principal)}
+                    Total: {formatCurrency(t.principal + t.interest)}
                   </div>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{formatDate(t.dueDate)}</TableCell>
-                <TableCell className="text-right">{formatCurrency(t.principal + t.interest)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(remainingBalance)}</TableCell>
                 <TableCell className="text-center">
                    <Badge variant={t.status === 'paid' ? 'secondary' : 'destructive'} className={t.status === 'paid' ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>
                     {t.status}
@@ -129,10 +140,16 @@ export function TransactionList({ transactions, onUpdateStatus }: TransactionLis
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       {t.status === 'pending' && (
-                        <DropdownMenuItem onSelect={() => onUpdateStatus(t.id, 'paid')}>
-                           <CheckCircle className="mr-2 h-4 w-4" />
-                           Mark as Paid
-                        </DropdownMenuItem>
+                        <>
+                          <DropdownMenuItem onSelect={() => onAddPayment(t.id)}>
+                            <Wallet className="mr-2 h-4 w-4" />
+                            Add Payment
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => onUpdateStatus(t.id, 'paid')}>
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            Mark as Paid
+                          </DropdownMenuItem>
+                        </>
                       )}
                       {t.status === 'paid' && (
                          <DropdownMenuItem onSelect={() => onUpdateStatus(t.id, 'pending')}>
@@ -144,7 +161,7 @@ export function TransactionList({ transactions, onUpdateStatus }: TransactionLis
                   </DropdownMenu>
                 </TableCell>
               </TableRow>
-            ))}
+            )})}
           </TableBody>
         </Table>
       </CardContent>

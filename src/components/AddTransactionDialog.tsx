@@ -34,20 +34,39 @@ import { useToast } from "@/hooks/use-toast";
 import type { Client, Transaction } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const transactionSchema = z.object({
   clientId: z.string({ required_error: "Please select a client." }),
   principal: z.coerce.number().positive({ message: "Principal must be a positive number." }),
-  interest: z.coerce.number().min(0, { message: "Interest cannot be negative." }),
   dueDate: z.date({ required_error: "A due date is required." }),
+  interestType: z.enum(['amount', 'rate']).default('amount'),
+  interestAmount: z.coerce.number().min(0).optional(),
+  interestRate: z.coerce.number().min(0).optional(),
+}).superRefine((data, ctx) => {
+    if (data.interestType === 'amount' && (data.interestAmount === undefined || data.interestAmount < 0)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['interestAmount'],
+            message: 'Interest amount is required and must be non-negative.',
+        });
+    }
+    if (data.interestType === 'rate' && (data.interestRate === undefined || data.interestRate < 0)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['interestRate'],
+            message: 'Interest rate is required and must be non-negative.',
+        });
+    }
 });
+
 
 type TransactionFormValues = z.infer<typeof transactionSchema>;
 
 type AddTransactionDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddTransaction: (transaction: Omit<Transaction, "id">) => void;
+  onAddTransaction: (transaction: Omit<Transaction, "id" | "payments">) => void;
   clients: Client[];
 };
 
@@ -60,20 +79,39 @@ export function AddTransactionDialog({
   const { toast } = useToast();
   const form = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
+    defaultValues: {
+      interestType: 'amount',
+    }
   });
 
+  const interestType = form.watch("interestType");
+
   const onSubmit = (data: TransactionFormValues) => {
-    onAddTransaction({ ...data, status: 'pending' });
+    let interest = 0;
+    if (data.interestType === 'amount' && data.interestAmount !== undefined) {
+      interest = data.interestAmount;
+    } else if (data.interestType === 'rate' && data.interestRate !== undefined) {
+      interest = (data.principal * data.interestRate) / 100;
+    }
+
+    onAddTransaction({ 
+        clientId: data.clientId,
+        principal: data.principal,
+        interest,
+        dueDate: data.dueDate,
+        status: 'pending' 
+    });
+
     toast({
       title: "Transaction Added",
       description: "The new loan has been successfully recorded.",
     });
-    form.reset();
+    form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0 });
     onOpenChange(false);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); form.reset({ interestType: 'amount' }) }}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>New Loan Transaction</DialogTitle>
@@ -120,19 +158,68 @@ export function AddTransactionDialog({
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
-              name="interest"
+              name="interestType"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Interest Amount</FormLabel>
+                <FormItem className="space-y-2">
+                  <FormLabel>Interest Type</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="100" {...field} />
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex gap-4"
+                    >
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="amount" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Amount</FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="rate" />
+                        </FormControl>
+                        <FormLabel className="font-normal">Rate (%)</FormLabel>
+                      </FormItem>
+                    </RadioGroup>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            
+            {interestType === 'amount' ? (
+              <FormField
+                control={form.control}
+                name="interestAmount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Interest Amount</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="100" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ) : (
+              <FormField
+                control={form.control}
+                name="interestRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Interest Rate (%)</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="10" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
             <FormField
               control={form.control}
               name="dueDate"

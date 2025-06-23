@@ -8,7 +8,8 @@ import { DueToday } from "@/components/DueToday";
 import { TransactionList } from "@/components/TransactionList";
 import { AddClientDialog } from "@/components/AddClientDialog";
 import { AddTransactionDialog } from "@/components/AddTransactionDialog";
-import type { Client, Transaction, TransactionWithClient } from "@/lib/types";
+import { AddPaymentDialog } from "@/components/AddPaymentDialog";
+import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 const initialClients: Client[] = [
@@ -18,10 +19,10 @@ const initialClients: Client[] = [
 ];
 
 const initialTransactions: Transaction[] = [
-  { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), status: 'pending' },
-  { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), status: 'pending' },
-  { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), status: 'paid' },
-  { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), status: 'pending' },
+  { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), status: 'pending', payments: [] },
+  { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), status: 'pending', payments: [] },
+  { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), status: 'paid', payments: [] },
+  { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), status: 'pending', payments: [] },
 ];
 
 export default function Home() {
@@ -29,6 +30,8 @@ export default function Home() {
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
+  const [isAddPaymentOpen, setAddPaymentOpen] = useState(false);
+  const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
 
   const handleAddClient = (client: Omit<Client, 'id'>) => {
     const newClient = { ...client, id: (clients.length + 1).toString() };
@@ -36,12 +39,33 @@ export default function Home() {
   };
 
   const handleAddTransaction = (transaction: Omit<Transaction, 'id'>) => {
-    const newTransaction = { ...transaction, id: `t${transactions.length + 1}` };
+    const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, payments: [] };
     setTransactions(prev => [...prev, newTransaction]);
   };
 
   const handleUpdateTransactionStatus = (id: string, status: 'paid' | 'pending') => {
     setTransactions(prev => prev.map(t => t.id === id ? { ...t, status } : t));
+  };
+
+  const handleOpenAddPayment = (transactionId: string) => {
+    setSelectedTransactionId(transactionId);
+    setAddPaymentOpen(true);
+  };
+
+  const handleAddPayment = (amount: number) => {
+    if (!selectedTransactionId) return;
+
+    setTransactions(prev => prev.map(t => {
+      if (t.id === selectedTransactionId) {
+        const newPayment: Payment = { id: `p${(t.payments?.length || 0) + 1}`, amount, date: new Date() };
+        const updatedPayments = [...(t.payments || []), newPayment];
+        const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amount, 0);
+        const totalDue = t.principal + t.interest;
+        const status = totalPaid >= totalDue ? 'paid' : 'pending';
+        return { ...t, payments: updatedPayments, status };
+      }
+      return t;
+    }));
   };
   
   const transactionsWithClient: TransactionWithClient[] = useMemo(() => {
@@ -53,15 +77,27 @@ export default function Home() {
   }, [clients, transactions]);
 
   const stats = useMemo(() => {
-    const totalOutstanding = transactions
-      .filter(t => t.status === 'pending')
-      .reduce((sum, t) => sum + t.principal + t.interest, 0);
-    const totalPaid = transactions
-      .filter(t => t.status === 'paid')
-      .reduce((sum, t) => sum + t.principal + t.interest, 0);
-    
+    let totalOutstanding = 0;
+    let totalPaid = 0;
+
+    transactions.forEach(t => {
+        const totalLoanAmount = t.principal + t.interest;
+        const paymentsTotal = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
+
+        if (t.status === 'paid') {
+            totalPaid += totalLoanAmount;
+        } else {
+            totalOutstanding += totalLoanAmount - paymentsTotal;
+            totalPaid += paymentsTotal;
+        }
+    });
+
     return { totalOutstanding, totalPaid };
   }, [transactions]);
+  
+  const selectedTransaction = useMemo(() => 
+    transactionsWithClient.find(t => t.id === selectedTransactionId)
+  , [transactionsWithClient, selectedTransactionId]);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -101,6 +137,7 @@ export default function Home() {
           <TransactionList 
             transactions={transactionsWithClient}
             onUpdateStatus={handleUpdateTransactionStatus}
+            onAddPayment={handleOpenAddPayment}
           />
         </div>
       </main>
@@ -114,6 +151,12 @@ export default function Home() {
         onOpenChange={setAddTransactionOpen}
         onAddTransaction={handleAddTransaction}
         clients={clients}
+      />
+      <AddPaymentDialog
+        isOpen={isAddPaymentOpen}
+        onOpenChange={setAddPaymentOpen}
+        onAddPayment={handleAddPayment}
+        transaction={selectedTransaction}
       />
     </div>
   );

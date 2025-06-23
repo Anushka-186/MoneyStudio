@@ -30,7 +30,13 @@ export function DueToday({ transactions }: DueTodayProps) {
       <CardContent className="mt-4">
         {dueTodayTransactions.length > 0 ? (
           <ul className="space-y-4">
-            {dueTodayTransactions.map((t) => (
+            {dueTodayTransactions.map((t) => {
+              const totalPayments = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
+              const remainingBalance = t.principal + t.interest - totalPayments;
+              
+              if (remainingBalance <= 0) return null;
+
+              return (
               <li key={t.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/50">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-background rounded-full border">
@@ -42,10 +48,10 @@ export function DueToday({ transactions }: DueTodayProps) {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-lg text-primary">{formatCurrency(t.principal + t.interest)}</p>
+                  <p className="font-bold text-lg text-primary">{formatCurrency(remainingBalance)}</p>
                 </div>
               </li>
-            ))}
+            )})}
           </ul>
         ) : (
           <div className="text-center py-10">

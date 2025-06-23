@@ -5,6 +5,12 @@ export interface Client {
   phone: string;
 }
 
+export interface Payment {
+  id: string;
+  amount: number;
+  date: Date;
+}
+
 export interface Transaction {
   id: string;
   clientId: string;
@@ -12,6 +18,7 @@ export interface Transaction {
   interest: number;
   dueDate: Date;
   status: 'pending' | 'paid';
+  payments?: Payment[];
 }
 
 export interface TransactionWithClient extends Transaction {
