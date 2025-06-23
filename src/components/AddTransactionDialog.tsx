@@ -35,6 +35,7 @@ import type { Client, Transaction } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useEffect } from "react";
 
 const transactionSchema = z.object({
   clientId: z.string({ required_error: "Please select a client." }),
@@ -68,6 +69,7 @@ type AddTransactionDialogProps = {
   onOpenChange: (isOpen: boolean) => void;
   onAddTransaction: (transaction: Omit<Transaction, "id" | "payments">) => void;
   clients: Client[];
+  preselectedClientId?: string | null;
 };
 
 export function AddTransactionDialog({
@@ -75,6 +77,7 @@ export function AddTransactionDialog({
   onOpenChange,
   onAddTransaction,
   clients,
+  preselectedClientId,
 }: AddTransactionDialogProps) {
   const { toast } = useToast();
   const form = useForm<TransactionFormValues>({
@@ -85,6 +88,12 @@ export function AddTransactionDialog({
   });
 
   const interestType = form.watch("interestType");
+
+  useEffect(() => {
+    if (isOpen && preselectedClientId) {
+      form.setValue('clientId', preselectedClientId);
+    }
+  }, [isOpen, preselectedClientId, form]);
 
   const onSubmit = (data: TransactionFormValues) => {
     let interest = 0;
@@ -106,12 +115,19 @@ export function AddTransactionDialog({
       title: "Transaction Added",
       description: "The new loan has been successfully recorded.",
     });
-    form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0 });
+    form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0, clientId: undefined, dueDate: undefined });
     onOpenChange(false);
   };
 
+  const handleOpenChange = (open: boolean) => {
+    onOpenChange(open);
+    if (!open) {
+      form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0, clientId: undefined, dueDate: undefined });
+    }
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); form.reset({ interestType: 'amount' }) }}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>New Loan Transaction</DialogTitle>
@@ -127,7 +143,7 @@ export function AddTransactionDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Client</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a client" />

@@ -21,7 +21,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
 import type { Client } from "@/lib/types";
 
 const clientSchema = z.object({
@@ -36,11 +35,9 @@ type AddClientDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onAddClient: (client: Omit<Client, "id">) => void;
-  clients: Client[];
 };
 
-export function AddClientDialog({ isOpen, onOpenChange, onAddClient, clients }: AddClientDialogProps) {
-  const { toast } = useToast();
+export function AddClientDialog({ isOpen, onOpenChange, onAddClient }: AddClientDialogProps) {
   const form = useForm<ClientFormValues>({
     resolver: zodResolver(clientSchema),
     defaultValues: {
@@ -51,26 +48,8 @@ export function AddClientDialog({ isOpen, onOpenChange, onAddClient, clients }: 
   });
 
   const onSubmit = (data: ClientFormValues) => {
-    const existingClient = clients.find(
-      (client) => client.name.toLowerCase() === data.name.toLowerCase()
-    );
-
-    if (existingClient) {
-      toast({
-        title: "Client Already Exists",
-        description: `A client with the name "${data.name}" already exists.`,
-        variant: "destructive",
-      });
-      return;
-    }
-
     onAddClient(data);
-    toast({
-      title: "Client Added",
-      description: `${data.name} has been successfully added.`,
-    });
     form.reset();
-    onOpenChange(false);
   };
 
   return (

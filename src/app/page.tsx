@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { DollarSign, Users, TrendingUp, TrendingDown } from "lucide-react";
+import { DollarSign, Users, TrendingUp, TrendingDown, FilePenLine } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { DueToday } from "@/components/DueToday";
@@ -9,8 +9,10 @@ import { TransactionList } from "@/components/TransactionList";
 import { AddClientDialog } from "@/components/AddClientDialog";
 import { AddTransactionDialog } from "@/components/AddTransactionDialog";
 import { AddPaymentDialog } from "@/components/AddPaymentDialog";
+import { AdjustLoanDialog } from "@/components/AdjustLoanDialog";
 import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 const initialClients: Client[] = [
   { id: "1", name: "John Doe", email: "john.doe@example.com", phone: "123-456-7890" },
@@ -31,14 +33,36 @@ export default function Home() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
   const [isAddPaymentOpen, setAddPaymentOpen] = useState(false);
+  const [isAdjustLoanOpen, setAdjustLoanOpen] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
+  const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const handleAddClient = (client: Omit<Client, 'id'>) => {
-    const newClient = { ...client, id: (clients.length + 1).toString() };
-    setClients(prev => [...prev, newClient]);
+    const existingClient = clients.find(
+      (c) => c.name.toLowerCase() === client.name.toLowerCase()
+    );
+
+    if (existingClient) {
+      toast({
+        title: "Client Exists",
+        description: `"${client.name}" already exists. Opening a new transaction for them.`,
+      });
+      setAddClientOpen(false);
+      setPreselectedClientId(existingClient.id);
+      setAddTransactionOpen(true);
+    } else {
+      const newClient = { ...client, id: (clients.length + 1).toString() };
+      setClients(prev => [...prev, newClient]);
+      toast({
+        title: "Client Added",
+        description: `${client.name} has been successfully added.`,
+      });
+      setAddClientOpen(false);
+    }
   };
 
-  const handleAddTransaction = (transaction: Omit<Transaction, 'id'>) => {
+  const handleAddTransaction = (transaction: Omit<Transaction, 'id' | 'payments'>) => {
     const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, payments: [] };
     setTransactions(prev => [...prev, newTransaction]);
   };
@@ -51,6 +75,11 @@ export default function Home() {
     setSelectedTransactionId(transactionId);
     setAddPaymentOpen(true);
   };
+  
+  const handleOpenAdjustLoan = (transactionId: string) => {
+    setSelectedTransactionId(transactionId);
+    setAdjustLoanOpen(true);
+  }
 
   const handleAddPayment = (amount: number) => {
     if (!selectedTransactionId) return;
@@ -63,6 +92,16 @@ export default function Home() {
         const totalDue = t.principal + t.interest;
         const status = totalPaid >= totalDue ? 'paid' : 'pending';
         return { ...t, payments: updatedPayments, status };
+      }
+      return t;
+    }));
+  };
+
+  const handleAdjustLoan = (adjustmentAmount: number) => {
+    if (!selectedTransactionId) return;
+    setTransactions(prev => prev.map(t => {
+      if (t.id === selectedTransactionId) {
+        return { ...t, principal: t.principal + adjustmentAmount };
       }
       return t;
     }));
@@ -138,6 +177,7 @@ export default function Home() {
             transactions={transactionsWithClient}
             onUpdateStatus={handleUpdateTransactionStatus}
             onAddPayment={handleOpenAddPayment}
+            onAdjustLoan={handleOpenAdjustLoan}
           />
         </div>
       </main>
@@ -145,18 +185,29 @@ export default function Home() {
         isOpen={isAddClientOpen}
         onOpenChange={setAddClientOpen}
         onAddClient={handleAddClient}
-        clients={clients}
       />
       <AddTransactionDialog
         isOpen={isAddTransactionOpen}
-        onOpenChange={setAddTransactionOpen}
+        onOpenChange={(isOpen) => {
+          setAddTransactionOpen(isOpen);
+          if (!isOpen) {
+            setPreselectedClientId(null);
+          }
+        }}
         onAddTransaction={handleAddTransaction}
         clients={clients}
+        preselectedClientId={preselectedClientId}
       />
       <AddPaymentDialog
         isOpen={isAddPaymentOpen}
         onOpenChange={setAddPaymentOpen}
         onAddPayment={handleAddPayment}
+        transaction={selectedTransaction}
+      />
+      <AdjustLoanDialog
+        isOpen={isAdjustLoanOpen}
+        onOpenChange={setAdjustLoanOpen}
+        onAdjustLoan={handleAdjustLoan}
         transaction={selectedTransaction}
       />
     </div>
