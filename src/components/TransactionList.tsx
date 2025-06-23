@@ -1,0 +1,153 @@
+"use client";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { FileDown, MoreHorizontal, CheckCircle, XCircle } from "lucide-react";
+import type { TransactionWithClient } from "@/lib/types";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+
+type TransactionListProps = {
+  transactions: TransactionWithClient[];
+  onUpdateStatus: (id: string, status: 'paid' | 'pending') => void;
+};
+
+export function TransactionList({ transactions, onUpdateStatus }: TransactionListProps) {
+  const { toast } = useToast();
+
+  const handleExport = () => {
+    const outstanding = transactions.filter(t => t.status === 'pending');
+    if (outstanding.length === 0) {
+      toast({
+        title: "No data to export",
+        description: "There are no outstanding loans to export.",
+      });
+      return;
+    }
+
+    const headers = ['Client Name', 'Due Date', 'Principal', 'Interest', 'Total Amount'];
+    const csvContent = [
+      headers.join(','),
+      ...outstanding.map(t => [
+        `"${t.clientName.replace(/"/g, '""')}"`,
+        formatDate(t.dueDate),
+        t.principal,
+        t.interest,
+        t.principal + t.interest
+      ].join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'outstanding_loans.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({
+      title: "Export Successful",
+      description: "Outstanding loans have been exported to CSV.",
+    });
+  };
+
+  return (
+    <Card className="xl:col-span-2">
+      <CardHeader className="flex flex-row items-center">
+        <div className="grid gap-2">
+          <CardTitle>Transactions</CardTitle>
+          <CardDescription>
+            A list of all recent loan transactions.
+          </CardDescription>
+        </div>
+        <Button onClick={handleExport} size="sm" className="ml-auto gap-1">
+          <FileDown className="h-4 w-4" />
+          Export CSV
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Client</TableHead>
+              <TableHead className="hidden md:table-cell">Due Date</TableHead>
+              <TableHead className="text-right">Total</TableHead>
+              <TableHead className="text-center">Status</TableHead>
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {transactions.map((t) => (
+              <TableRow key={t.id}>
+                <TableCell>
+                  <div className="font-medium">{t.clientName}</div>
+                  <div className="hidden text-sm text-muted-foreground md:inline">
+                    Principal: {formatCurrency(t.principal)}
+                  </div>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">{formatDate(t.dueDate)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(t.principal + t.interest)}</TableCell>
+                <TableCell className="text-center">
+                   <Badge variant={t.status === 'paid' ? 'secondary' : 'destructive'} className={t.status === 'paid' ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>
+                    {t.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button aria-haspopup="true" size="icon" variant="ghost">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">Toggle menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      {t.status === 'pending' && (
+                        <DropdownMenuItem onSelect={() => onUpdateStatus(t.id, 'paid')}>
+                           <CheckCircle className="mr-2 h-4 w-4" />
+                           Mark as Paid
+                        </DropdownMenuItem>
+                      )}
+                      {t.status === 'paid' && (
+                         <DropdownMenuItem onSelect={() => onUpdateStatus(t.id, 'pending')}>
+                           <XCircle className="mr-2 h-4 w-4" />
+                           Mark as Pending
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
