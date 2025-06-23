@@ -10,6 +10,7 @@ import { AddClientDialog } from "@/components/AddClientDialog";
 import { AddTransactionDialog } from "@/components/AddTransactionDialog";
 import { AddPaymentDialog } from "@/components/AddPaymentDialog";
 import { AdjustLoanDialog } from "@/components/AdjustLoanDialog";
+import { AlterDateDialog } from "@/components/AlterDateDialog";
 import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -34,6 +35,7 @@ export default function Home() {
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
   const [isAddPaymentOpen, setAddPaymentOpen] = useState(false);
   const [isAdjustLoanOpen, setAdjustLoanOpen] = useState(false);
+  const [isAlterDateOpen, setAlterDateOpen] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
   const { toast } = useToast();
@@ -106,6 +108,21 @@ export default function Home() {
       return t;
     }));
   };
+
+  const handleAlterDate = (newDate: Date) => {
+    if (!selectedTransactionId) return;
+    setTransactions(prev => prev.map(t => {
+      if (t.id === selectedTransactionId) {
+        return { ...t, dueDate: newDate };
+      }
+      return t;
+    }));
+  };
+
+  const handleOpenAlterDate = (transactionId: string) => {
+    setSelectedTransactionId(transactionId);
+    setAlterDateOpen(true);
+  }
   
   const transactionsWithClient: TransactionWithClient[] = useMemo(() => {
     const clientMap = new Map(clients.map(c => [c.id, c.name]));
@@ -176,8 +193,8 @@ export default function Home() {
           <TransactionList 
             transactions={transactionsWithClient}
             onUpdateStatus={handleUpdateTransactionStatus}
-            onAddPayment={handleOpenAddPayment}
             onAdjustLoan={handleOpenAdjustLoan}
+            onAlterDate={handleOpenAlterDate}
           />
         </div>
       </main>
@@ -208,6 +225,12 @@ export default function Home() {
         isOpen={isAdjustLoanOpen}
         onOpenChange={setAdjustLoanOpen}
         onAdjustLoan={handleAdjustLoan}
+        transaction={selectedTransaction}
+      />
+      <AlterDateDialog
+        isOpen={isAlterDateOpen}
+        onOpenChange={setAlterDateOpen}
+        onAlterDate={handleAlterDate}
         transaction={selectedTransaction}
       />
     </div>

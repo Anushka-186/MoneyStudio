@@ -25,7 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FileDown, MoreHorizontal, CheckCircle, XCircle, Wallet, FilePenLine } from "lucide-react";
+import { FileDown, MoreHorizontal, CheckCircle, XCircle, FilePenLine, CalendarClock } from "lucide-react";
 import type { TransactionWithClient } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -33,11 +33,11 @@ import { useToast } from "@/hooks/use-toast";
 type TransactionListProps = {
   transactions: TransactionWithClient[];
   onUpdateStatus: (id: string, status: 'paid' | 'pending') => void;
-  onAddPayment: (id: string) => void;
   onAdjustLoan: (id: string) => void;
+  onAlterDate: (id: string) => void;
 };
 
-export function TransactionList({ transactions, onUpdateStatus, onAddPayment, onAdjustLoan }: TransactionListProps) {
+export function TransactionList({ transactions, onUpdateStatus, onAdjustLoan, onAlterDate }: TransactionListProps) {
   const { toast } = useToast();
 
   const handleExport = () => {
@@ -146,13 +146,13 @@ export function TransactionList({ transactions, onUpdateStatus, onAddPayment, on
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       {t.status === 'pending' && (
                         <>
-                          <DropdownMenuItem onSelect={() => onAddPayment(t.id)}>
-                            <Wallet className="mr-2 h-4 w-4" />
-                            Add Payment
-                          </DropdownMenuItem>
                           <DropdownMenuItem onSelect={() => onAdjustLoan(t.id)}>
                             <FilePenLine className="mr-2 h-4 w-4" />
                             Adjust Loan
+                          </DropdownMenuItem>
+                           <DropdownMenuItem onSelect={() => onAlterDate(t.id)}>
+                            <CalendarClock className="mr-2 h-4 w-4" />
+                            Alter Date
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onSelect={() => onUpdateStatus(t.id, 'paid')}>
