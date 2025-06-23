@@ -28,7 +28,7 @@ import type { Client, Transaction } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
@@ -75,6 +75,7 @@ export function AddTransactionDialog({
   preselectedClientId,
 }: AddTransactionDialogProps) {
   const { toast } = useToast();
+  const [isClientPopoverOpen, setClientPopoverOpen] = useState(false);
   const form = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
@@ -147,7 +148,7 @@ export function AddTransactionDialog({
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Client</FormLabel>
-                  <Popover>
+                  <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -179,6 +180,7 @@ export function AddTransactionDialog({
                                 key={client.id}
                                 onSelect={() => {
                                   form.setValue("clientId", client.id)
+                                  setClientPopoverOpen(false)
                                 }}
                               >
                                 <Check
