@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -86,8 +87,12 @@ export function AddTransactionDialog({
   const interestType = form.watch("interestType");
 
   useEffect(() => {
-    if (isOpen && preselectedClientId) {
-      form.setValue('clientId', preselectedClientId);
+    if (isOpen) {
+      if (preselectedClientId) {
+        form.setValue('clientId', preselectedClientId);
+      }
+    } else {
+       form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0, clientId: undefined, dueDate: undefined });
     }
   }, [isOpen, preselectedClientId, form]);
 
@@ -120,15 +125,11 @@ export function AddTransactionDialog({
       title: "Transaction Added",
       description: "The new loan has been successfully recorded.",
     });
-    form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0, clientId: undefined, dueDate: undefined });
     onOpenChange(false);
   };
 
   const handleOpenChange = (open: boolean) => {
     onOpenChange(open);
-    if (!open) {
-      form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0, clientId: undefined, dueDate: undefined });
-    }
   }
 
   return (
@@ -154,6 +155,7 @@ export function AddTransactionDialog({
                         <Button
                           variant="outline"
                           role="combobox"
+                          aria-expanded={isClientPopoverOpen}
                           className={cn(
                             "w-full justify-between",
                             !field.value && "text-muted-foreground"
@@ -176,22 +178,22 @@ export function AddTransactionDialog({
                           <CommandGroup>
                             {clients.map((client) => (
                               <CommandItem
-                                value={client.name}
+                                value={client.id}
                                 key={client.id}
-                                onSelect={() => {
-                                  form.setValue("clientId", client.id)
-                                  setClientPopoverOpen(false)
+                                onSelect={(currentValue) => {
+                                  form.setValue("clientId", currentValue);
+                                  setClientPopoverOpen(false);
                                 }}
                               >
+                                {client.name}
                                 <Check
                                   className={cn(
-                                    "mr-2 h-4 w-4",
+                                    "ml-auto h-4 w-4",
                                     client.id === field.value
                                       ? "opacity-100"
                                       : "opacity-0"
                                   )}
                                 />
-                                {client.name}
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -326,3 +328,5 @@ export function AddTransactionDialog({
     </Dialog>
   );
 }
+
+    
