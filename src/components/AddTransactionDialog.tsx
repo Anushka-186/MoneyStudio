@@ -178,10 +178,11 @@ export function AddTransactionDialog({
                           <CommandGroup>
                             {clients.map((client) => (
                               <CommandItem
-                                value={client.id}
+                                value={client.name}
                                 key={client.id}
                                 onSelect={(currentValue) => {
-                                  form.setValue("clientId", currentValue === field.value ? "" : currentValue);
+                                  const selectedClientId = clients.find(c => c.name.toLowerCase() === currentValue.toLowerCase())?.id;
+                                  form.setValue("clientId", selectedClientId || "");
                                   setClientPopoverOpen(false);
                                 }}
                               >
@@ -328,3 +329,5 @@ export function AddTransactionDialog({
     </Dialog>
   );
 }
+
+    
