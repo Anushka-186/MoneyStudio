@@ -178,22 +178,22 @@ export function AddTransactionDialog({
                           <CommandGroup>
                             {clients.map((client) => (
                               <CommandItem
-                                value={client.id}
+                                value={client.name}
                                 key={client.id}
-                                onSelect={(currentValue) => {
-                                  form.setValue("clientId", currentValue);
+                                onSelect={() => {
+                                  form.setValue("clientId", client.id);
                                   setClientPopoverOpen(false);
                                 }}
                               >
-                                {client.name}
                                 <Check
                                   className={cn(
-                                    "ml-auto h-4 w-4",
+                                    "mr-2 h-4 w-4",
                                     client.id === field.value
                                       ? "opacity-100"
                                       : "opacity-0"
                                   )}
                                 />
+                                {client.name}
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -328,5 +328,3 @@ export function AddTransactionDialog({
     </Dialog>
   );
 }
-
-    
