@@ -15,9 +15,9 @@ import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const initialClients: Client[] = [
-  { id: "1", name: "John Doe", email: "john.doe@example.com", phone: "123-456-7890" },
-  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", phone: "098-765-4321" },
-  { id: "3", name: "Peter Jones", email: "peter.jones@example.com", phone: "456-123-7890" },
+  { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
+  { id: "2", name: "Jane Smith", phone: "9876543211", address: "456 Park Ave, Delhi" },
+  { id: "3", name: "Peter Jones", phone: "9876543212", address: "789 Ocean Blvd, Chennai" },
 ];
 
 const initialTransactions: Transaction[] = [

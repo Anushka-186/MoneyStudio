@@ -22,11 +22,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import type { Client } from "@/lib/types";
+import { Textarea } from "@/components/ui/textarea";
 
 const clientSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Please enter a valid email." }),
-  phone: z.string().min(10, { message: "Phone number must be at least 10 digits." }),
+  phone: z.string().regex(/^[6-9]\d{9}$/, { message: "Please enter a valid 10-digit Indian mobile number." }),
+  address: z.string().optional(),
 });
 
 type ClientFormValues = z.infer<typeof clientSchema>;
@@ -42,8 +43,8 @@ export function AddClientDialog({ isOpen, onOpenChange, onAddClient }: AddClient
     resolver: zodResolver(clientSchema),
     defaultValues: {
       name: "",
-      email: "",
       phone: "",
+      address: "",
     },
   });
 
@@ -78,12 +79,12 @@ export function AddClientDialog({ isOpen, onOpenChange, onAddClient }: AddClient
             />
             <FormField
               control={form.control}
-              name="email"
+              name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Mobile Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="name@example.com" {...field} />
+                    <Input placeholder="9876543210" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -91,12 +92,12 @@ export function AddClientDialog({ isOpen, onOpenChange, onAddClient }: AddClient
             />
             <FormField
               control={form.control}
-              name="phone"
+              name="address"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="123-456-7890" {...field} />
+                    <Textarea placeholder="123 Main St, Anytown..." className="resize-none" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
