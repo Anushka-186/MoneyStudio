@@ -18,14 +18,8 @@ import { differenceInCalendarDays } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { ClientListDialog } from "@/components/ClientListDialog";
 
-const initialClients: Client[] = [
-  { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
-  { id: "2", name: "Jane Smith", phone: "9876543211", address: "456 Park Ave, Delhi" },
-  { id: "3", name: "Peter Jones", phone: "9876543212", address: "789 Ocean Blvd, Chennai" },
-];
-
 export default function Home() {
-  const [clients, setClients] = useState<Client[]>(initialClients);
+  const [clients, setClients] = useState<Client[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isClientListOpen, setClientListOpen] = useState(false);
@@ -37,6 +31,13 @@ export default function Home() {
   const { toast } = useToast();
 
   useEffect(() => {
+    const initialClients: Client[] = [
+      { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
+      { id: "2", name: "Jane Smith", phone: "9876543211", address: "456 Park Ave, Delhi" },
+      { id: "3", name: "Peter Jones", phone: "9876543212", address: "789 Ocean Blvd, Chennai" },
+    ];
+    setClients(initialClients);
+
     const initialTransactions: Transaction[] = [
       { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'pending', payments: [] },
       { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
