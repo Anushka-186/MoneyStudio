@@ -306,7 +306,7 @@ export default function Home() {
           setPreselectedClientId(null);
           setAddTransactionOpen(true);
         }}
-        className="fixed bottom-8 right-8 z-40 h-16 w-16 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90"
+        className="fixed bottom-8 right-8 z-40 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
         size="icon"
       >
         <PlusCircle className="h-10 w-10" />
