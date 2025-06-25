@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -29,6 +30,7 @@ import { useEffect, useState } from "react";
 import { CalendarIcon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 const alterDateSchema = z.object({
   dueDate: z.date({ required_error: "A due date is required." }),
@@ -52,8 +54,11 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
     resolver: zodResolver(alterDateSchema),
   });
 
+  const dueDateValue = form.watch("dueDate");
+  const [dueDateString, setDueDateString] = useState("");
+
   useEffect(() => {
-    if (transaction) {
+    if (isOpen && transaction) {
       form.setValue("dueDate", transaction.dueDate);
     }
     if (!isOpen) {
@@ -61,6 +66,14 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
         setRecalculateInterest(true);
     }
   }, [isOpen, transaction, form]);
+
+  useEffect(() => {
+    if (dueDateValue instanceof Date && !isNaN(dueDateValue)) {
+      setDueDateString(formatDate(dueDateValue));
+    } else {
+      setDueDateString("");
+    }
+  }, [dueDateValue]);
 
   if (!transaction) return null;
 
@@ -94,30 +107,40 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
                 <FormItem className="flex flex-col">
                   <FormLabel>New Due Date</FormLabel>
                    <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
-                    <PopoverTrigger asChild>
+                    <div className="relative">
                       <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            formatDate(field.value)
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
+                        <Input
+                          placeholder="Pick or type a date"
+                          className="pr-8"
+                          value={dueDateString}
+                          onChange={(e) => setDueDateString(e.target.value)}
+                          onBlur={(e) => {
+                            const parsedDate = new Date(e.target.value);
+                            form.setValue(
+                              "dueDate",
+                              !isNaN(parsedDate.getTime()) ? parsedDate : undefined,
+                              { shouldValidate: true }
+                            );
+                          }}
+                        />
                       </FormControl>
-                    </PopoverTrigger>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant={"ghost"}
+                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
+                        >
+                          <CalendarIcon className="h-4 w-4" />
+                        </Button>
+                      </PopoverTrigger>
+                    </div>
                     <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
                         selected={field.value}
                         onSelect={(date) => {
-                          field.onChange(date);
+                          if (date) {
+                            form.setValue("dueDate", date, { shouldValidate: true });
+                          }
                           setCalendarOpen(false);
                         }}
                         disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}

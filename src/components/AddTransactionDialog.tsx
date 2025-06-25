@@ -91,6 +91,16 @@ export function AddTransactionDialog({
   });
 
   const interestType = form.watch("interestType");
+  const dueDateValue = form.watch("dueDate");
+  const [dueDateString, setDueDateString] = useState("");
+
+  useEffect(() => {
+    if (dueDateValue instanceof Date && !isNaN(dueDateValue)) {
+      setDueDateString(formatDate(dueDateValue));
+    } else {
+      setDueDateString("");
+    }
+  }, [dueDateValue]);
 
   useEffect(() => {
     form.reset({
@@ -101,6 +111,7 @@ export function AddTransactionDialog({
       interestAmount: undefined,
       interestRate: undefined,
     });
+    setDueDateString("");
   }, [isOpen, preselectedClientId, form]);
 
 
@@ -306,30 +317,40 @@ export function AddTransactionDialog({
                 <FormItem className="flex flex-col">
                   <FormLabel>Due Date</FormLabel>
                    <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            formatDate(field.value)
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
+                     <div className="relative">
+                        <FormControl>
+                          <Input
+                            placeholder="Pick or type a date"
+                            className="pr-8"
+                            value={dueDateString}
+                            onChange={(e) => setDueDateString(e.target.value)}
+                            onBlur={(e) => {
+                              const parsedDate = new Date(e.target.value);
+                              form.setValue(
+                                "dueDate",
+                                !isNaN(parsedDate.getTime()) ? parsedDate : undefined,
+                                { shouldValidate: true }
+                              );
+                            }}
+                          />
+                        </FormControl>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant={"ghost"}
+                            className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
+                          >
+                            <CalendarIcon className="h-4 w-4" />
+                          </Button>
+                        </PopoverTrigger>
+                     </div>
                     <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
                         selected={field.value}
                         onSelect={(date) => {
-                          field.onChange(date);
+                          if (date) {
+                             form.setValue("dueDate", date, { shouldValidate: true });
+                          }
                           setCalendarOpen(false);
                         }}
                         disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
