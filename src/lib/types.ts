@@ -1,3 +1,4 @@
+
 export interface Client {
   id: string;
   name: string;
@@ -17,6 +18,7 @@ export interface Transaction {
   principal: number;
   interest: number;
   dueDate: Date;
+  creationDate: Date;
   status: 'pending' | 'paid';
   payments?: Payment[];
   interestType?: 'amount' | 'rate';

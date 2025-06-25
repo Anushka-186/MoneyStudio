@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -25,8 +26,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useToast } from "@/hooks/use-toast";
 import type { TransactionWithClient } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CalendarIcon } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 const alterDateSchema = z.object({
   dueDate: z.date({ required_error: "A due date is required." }),
@@ -37,12 +40,14 @@ type AlterDateFormValues = z.infer<typeof alterDateSchema>;
 type AlterDateDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAlterDate: (newDate: Date) => void;
+  onAlterDate: (details: { newDate: Date; recalculateInterest: boolean }) => void;
   transaction: TransactionWithClient | undefined;
 };
 
 export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction }: AlterDateDialogProps) {
   const { toast } = useToast();
+  const [recalculateInterest, setRecalculateInterest] = useState(true);
+  
   const form = useForm<AlterDateFormValues>({
     resolver: zodResolver(alterDateSchema),
   });
@@ -53,13 +58,17 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
     }
     if (!isOpen) {
         form.reset();
+        setRecalculateInterest(true);
     }
   }, [isOpen, transaction, form]);
 
   if (!transaction) return null;
 
   const onSubmit = (data: AlterDateFormValues) => {
-    onAlterDate(data.dueDate);
+    onAlterDate({ 
+        newDate: data.dueDate, 
+        recalculateInterest: transaction.interestType === 'rate' && recalculateInterest 
+    });
     toast({
       title: "Date Altered",
       description: `The due date for ${transaction.clientName} has been successfully updated.`,
@@ -117,6 +126,18 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
                 </FormItem>
               )}
             />
+            {transaction.interestType === 'rate' && (
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="recalculate-interest"
+                  checked={recalculateInterest}
+                  onCheckedChange={(checked) => setRecalculateInterest(Boolean(checked))}
+                />
+                <Label htmlFor="recalculate-interest" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                  Recalculate interest for the new period
+                </Label>
+              </div>
+            )}
             <DialogFooter>
               <Button type="submit">Save New Date</Button>
             </DialogFooter>

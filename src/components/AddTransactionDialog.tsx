@@ -62,7 +62,7 @@ type TransactionFormValues = z.infer<typeof transactionSchema>;
 type AddTransactionDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "payments">) => void;
+  onAddTransaction: (transaction: Omit<Transaction, "id" | "payments" | "creationDate">) => void;
   clients: Client[];
   preselectedClientId?: string | null;
 };

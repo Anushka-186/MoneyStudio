@@ -14,6 +14,7 @@ import { AlterDateDialog } from "@/components/AlterDateDialog";
 import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { differenceInCalendarDays } from "date-fns";
 
 const initialClients: Client[] = [
   { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
@@ -22,10 +23,10 @@ const initialClients: Client[] = [
 ];
 
 const initialTransactions: Transaction[] = [
-  { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), status: 'pending', payments: [] },
-  { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), status: 'pending', payments: [] },
-  { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), status: 'paid', payments: [] },
-  { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), status: 'pending', payments: [] },
+  { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'pending', payments: [] },
+  { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
+  { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), creationDate: new Date(new Date().setDate(new Date().getDate() - 40)), status: 'paid', payments: [] },
+  { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 20)), status: 'pending', payments: [], interestType: 'rate', interestRate: 12 },
 ];
 
 export default function Home() {
@@ -63,7 +64,7 @@ export default function Home() {
     }
   };
 
-  const handleAddTransaction = (transaction: Omit<Transaction, 'id' | 'payments'>) => {
+  const handleAddTransaction = (transaction: Omit<Transaction, 'id' | 'payments' | 'creationDate'>) => {
     const existingPendingLoan = transactions.find(
       (t) => t.clientId === transaction.clientId && t.status === 'pending'
     );
@@ -87,7 +88,7 @@ export default function Home() {
         description: `The new amount has been added to the client's existing pending loan.`,
       });
     } else {
-      const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, payments: [] };
+      const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, creationDate: new Date(), payments: [] };
       setTransactions(prev => [...prev, newTransaction]);
       toast({
         title: "Transaction Added",
@@ -121,10 +122,19 @@ export default function Home() {
     }));
   };
 
-  const handleAlterDate = (newDate: Date) => {
+  const handleAlterDate = ({ newDate, recalculateInterest }: { newDate: Date; recalculateInterest: boolean }) => {
     if (!selectedTransactionId) return;
     setTransactions(prev => prev.map(t => {
       if (t.id === selectedTransactionId) {
+        if (recalculateInterest && t.interestType === 'rate' && t.interestRate) {
+          const daysDiff = differenceInCalendarDays(newDate, t.creationDate);
+          if (daysDiff >= 0) {
+            const annualRateAsDecimal = t.interestRate / 100;
+            let newInterest = t.principal * annualRateAsDecimal * (daysDiff / 365);
+            newInterest = Math.round(newInterest * 100) / 100;
+            return { ...t, dueDate: newDate, interest: newInterest };
+          }
+        }
         return { ...t, dueDate: newDate };
       }
       return t;
