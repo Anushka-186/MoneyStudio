@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { DollarSign, Users, TrendingUp, TrendingDown, FilePenLine } from "lucide-react";
+import { DollarSign, Users, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { DueToday } from "@/components/DueToday";
@@ -73,7 +73,7 @@ export default function Home() {
     setTransactions(prev => prev.map(t => t.id === id ? { ...t, status } : t));
   };
 
-  const handleOpenAddPayment = (transactionId: string) => {
+  const handleOpenAddPayment = (transactionId: string | null) => {
     setSelectedTransactionId(transactionId);
     setAddPaymentOpen(true);
   };
@@ -83,11 +83,11 @@ export default function Home() {
     setAdjustLoanOpen(true);
   }
 
-  const handleAddPayment = (amount: number) => {
-    if (!selectedTransactionId) return;
+  const handleAddPayment = ({ transactionId, amount }: { transactionId: string; amount: number }) => {
+    if (!transactionId) return;
 
     setTransactions(prev => prev.map(t => {
-      if (t.id === selectedTransactionId) {
+      if (t.id === transactionId) {
         const newPayment: Payment = { id: `p${(t.payments?.length || 0) + 1}`, amount, date: new Date() };
         const updatedPayments = [...(t.payments || []), newPayment];
         const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amount, 0);
@@ -159,7 +159,11 @@ export default function Home() {
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <PageHeader
         onAddClient={() => setAddClientOpen(true)}
-        onAddTransaction={() => setAddTransactionOpen(true)}
+        onAddTransaction={() => {
+          setPreselectedClientId(null);
+          setAddTransactionOpen(true);
+        }}
+        onAddPayment={() => handleOpenAddPayment(null)}
       />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
@@ -184,7 +188,7 @@ export default function Home() {
           <StatCard
             title="Pending Loans"
             value={transactions.filter(t => t.status === 'pending').length.toString()}
-            icon={DollarSign}
+            icon={Wallet}
             description="Number of active loans"
           />
         </div>
@@ -195,6 +199,7 @@ export default function Home() {
             onUpdateStatus={handleUpdateTransactionStatus}
             onAdjustLoan={handleOpenAdjustLoan}
             onAlterDate={handleOpenAlterDate}
+            onAddPayment={(id) => handleOpenAddPayment(id)}
           />
         </div>
       </main>
@@ -219,6 +224,8 @@ export default function Home() {
         isOpen={isAddPaymentOpen}
         onOpenChange={setAddPaymentOpen}
         onAddPayment={handleAddPayment}
+        clients={clients}
+        transactions={transactionsWithClient}
         transaction={selectedTransaction}
       />
       <AdjustLoanDialog
