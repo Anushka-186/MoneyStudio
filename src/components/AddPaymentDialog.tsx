@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -117,7 +118,6 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                           variant="outline"
                           role="combobox"
                           aria-expanded={isClientPopoverOpen}
-                          disabled={!!transaction}
                           className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
                         >
                           {field.value ? clients.find(c => c.id === field.value)?.name : "Select a client"}
@@ -162,7 +162,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Loan to Pay</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value} disabled={!!transaction}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a pending loan" />
