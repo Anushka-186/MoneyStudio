@@ -75,6 +75,7 @@ export function AddTransactionDialog({
   preselectedClientId,
 }: AddTransactionDialogProps) {
   const [isClientPopoverOpen, setClientPopoverOpen] = useState(false);
+  const [isCalendarOpen, setCalendarOpen] = useState(false);
   const form = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
@@ -287,7 +288,7 @@ export function AddTransactionDialog({
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Due Date</FormLabel>
-                   <Popover>
+                   <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -310,7 +311,10 @@ export function AddTransactionDialog({
                       <Calendar
                         mode="single"
                         selected={field.value}
-                        onSelect={field.onChange}
+                        onSelect={(date) => {
+                          field.onChange(date);
+                          setCalendarOpen(false);
+                        }}
                         disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                         initialFocus
                       />
