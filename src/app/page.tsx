@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -262,7 +263,7 @@ export default function Home() {
         className="fixed bottom-8 right-8 z-40 h-16 w-16 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90"
         size="icon"
       >
-        <PlusCircle className="h-8 w-8" />
+        <PlusCircle className="h-10 w-10" />
         <span className="sr-only">New Transaction</span>
       </Button>
     </div>
