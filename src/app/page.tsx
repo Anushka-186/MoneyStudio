@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { DollarSign, Users, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
@@ -22,16 +22,9 @@ const initialClients: Client[] = [
   { id: "3", name: "Peter Jones", phone: "9876543212", address: "789 Ocean Blvd, Chennai" },
 ];
 
-const initialTransactions: Transaction[] = [
-  { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'pending', payments: [] },
-  { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
-  { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), creationDate: new Date(new Date().setDate(new Date().getDate() - 40)), status: 'paid', payments: [] },
-  { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 20)), status: 'pending', payments: [], interestType: 'rate', interestRate: 12 },
-];
-
 export default function Home() {
   const [clients, setClients] = useState<Client[]>(initialClients);
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
   const [isAddPaymentOpen, setAddPaymentOpen] = useState(false);
@@ -39,6 +32,16 @@ export default function Home() {
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const initialTransactions: Transaction[] = [
+      { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'pending', payments: [] },
+      { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
+      { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), creationDate: new Date(new Date().setDate(new Date().getDate() - 40)), status: 'paid', payments: [] },
+      { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 20)), status: 'pending', payments: [], interestType: 'rate', interestRate: 12 },
+    ];
+    setTransactions(initialTransactions);
+  }, []);
 
   const handleAddClient = (client: Omit<Client, 'id'>) => {
     const existingClient = clients.find(
