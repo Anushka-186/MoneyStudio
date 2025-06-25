@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export function PageHeader({ onAddClient, onAddPayment }: PageHeaderProps) {
             <Button onClick={onAddClient} variant="outline">
               <PlusCircle className="mr-2 h-4 w-4" /> Add Client
             </Button>
-            <Button onClick={onAddPayment} variant="outline">
+            <Button onClick={onAddPayment} variant="default">
               <Wallet className="mr-2 h-4 w-4" /> Record Payment
             </Button>
           </div>
