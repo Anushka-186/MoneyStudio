@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -9,7 +10,6 @@ import { TransactionList } from "@/components/TransactionList";
 import { AddClientDialog } from "@/components/AddClientDialog";
 import { AddTransactionDialog } from "@/components/AddTransactionDialog";
 import { AddPaymentDialog } from "@/components/AddPaymentDialog";
-import { AdjustLoanDialog } from "@/components/AdjustLoanDialog";
 import { AlterDateDialog } from "@/components/AlterDateDialog";
 import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
@@ -34,7 +34,6 @@ export default function Home() {
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
   const [isAddPaymentOpen, setAddPaymentOpen] = useState(false);
-  const [isAdjustLoanOpen, setAdjustLoanOpen] = useState(false);
   const [isAlterDateOpen, setAlterDateOpen] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
@@ -106,11 +105,6 @@ export default function Home() {
     setAddPaymentOpen(true);
   };
   
-  const handleOpenAdjustLoan = (transactionId: string) => {
-    setSelectedTransactionId(transactionId);
-    setAdjustLoanOpen(true);
-  }
-
   const handleAddPayment = ({ transactionId, amount }: { transactionId: string; amount: number }) => {
     if (!transactionId) return;
 
@@ -122,16 +116,6 @@ export default function Home() {
         const totalDue = t.principal + t.interest;
         const status = totalPaid >= totalDue ? 'paid' : 'pending';
         return { ...t, payments: updatedPayments, status };
-      }
-      return t;
-    }));
-  };
-
-  const handleAdjustLoan = (adjustmentAmount: number) => {
-    if (!selectedTransactionId) return;
-    setTransactions(prev => prev.map(t => {
-      if (t.id === selectedTransactionId) {
-        return { ...t, principal: t.principal + adjustmentAmount };
       }
       return t;
     }));
@@ -225,7 +209,6 @@ export default function Home() {
           <TransactionList 
             transactions={transactionsWithClient}
             onUpdateStatus={handleUpdateTransactionStatus}
-            onAdjustLoan={handleOpenAdjustLoan}
             onAlterDate={handleOpenAlterDate}
             onAddPayment={(id) => handleOpenAddPayment(id)}
           />
@@ -254,12 +237,6 @@ export default function Home() {
         onAddPayment={handleAddPayment}
         clients={clients}
         transactions={transactionsWithClient}
-        transaction={selectedTransaction}
-      />
-      <AdjustLoanDialog
-        isOpen={isAdjustLoanOpen}
-        onOpenChange={setAdjustLoanOpen}
-        onAdjustLoan={handleAdjustLoan}
         transaction={selectedTransaction}
       />
       <AlterDateDialog

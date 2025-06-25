@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -25,7 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FileDown, MoreHorizontal, CheckCircle, XCircle, FilePenLine, CalendarClock, Wallet } from "lucide-react";
+import { FileDown, MoreHorizontal, CheckCircle, XCircle, CalendarClock, Wallet } from "lucide-react";
 import type { TransactionWithClient } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -33,12 +34,11 @@ import { useToast } from "@/hooks/use-toast";
 type TransactionListProps = {
   transactions: TransactionWithClient[];
   onUpdateStatus: (id: string, status: 'paid' | 'pending') => void;
-  onAdjustLoan: (id: string) => void;
   onAlterDate: (id: string) => void;
   onAddPayment: (id: string) => void;
 };
 
-export function TransactionList({ transactions, onUpdateStatus, onAdjustLoan, onAlterDate, onAddPayment }: TransactionListProps) {
+export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onAddPayment }: TransactionListProps) {
   const { toast } = useToast();
 
   const handleExport = () => {
@@ -150,10 +150,6 @@ export function TransactionList({ transactions, onUpdateStatus, onAdjustLoan, on
                           <DropdownMenuItem onSelect={() => onAddPayment(t.id)}>
                             <Wallet className="mr-2 h-4 w-4" />
                             Record Payment
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => onAdjustLoan(t.id)}>
-                            <FilePenLine className="mr-2 h-4 w-4" />
-                            Adjust Loan
                           </DropdownMenuItem>
                            <DropdownMenuItem onSelect={() => onAlterDate(t.id)}>
                             <CalendarClock className="mr-2 h-4 w-4" />
