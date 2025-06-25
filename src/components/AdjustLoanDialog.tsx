@@ -28,7 +28,7 @@ import { formatCurrency } from "@/lib/utils";
 import { useEffect } from "react";
 
 const adjustmentSchema = z.object({
-  amount: z.coerce.number().refine(val => val !== 0, { message: "Adjustment amount cannot be zero." }),
+  amount: z.coerce.number().int({ message: "Adjustment must be a whole number." }).refine(val => val !== 0, { message: "Adjustment amount cannot be zero." }),
 });
 
 type AdjustmentFormValues = z.infer<typeof adjustmentSchema>;
@@ -89,7 +89,19 @@ export function AdjustLoanDialog({ isOpen, onOpenChange, onAdjustLoan, transacti
                 <FormItem>
                   <FormLabel>Adjustment Amount</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g. -50 or 100" {...field} />
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. -50 or 100"
+                      {...field}
+                      onChange={(e) => {
+                        const { value } = e.target;
+                        if (/^-?\d*$/.test(value)) {
+                            field.onChange(value);
+                        }
+                      }}
+                      value={field.value ?? ""}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,3 +116,5 @@ export function AdjustLoanDialog({ isOpen, onOpenChange, onAdjustLoan, transacti
     </Dialog>
   );
 }
+
+    

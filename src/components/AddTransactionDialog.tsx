@@ -144,8 +144,13 @@ export function AddTransactionDialog({
   };
 
   const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      setIsAddingClientFromTransaction(false);
+    }
     onOpenChange(open);
   }
+  
+  const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
@@ -199,6 +204,7 @@ export function AddTransactionDialog({
                                 onClick={() => {
                                   setClientPopoverOpen(false);
                                   onAddNewClient();
+                                  setIsAddingClientFromTransaction(true);
                                 }}
                               >
                                 Add a new client?
@@ -242,7 +248,19 @@ export function AddTransactionDialog({
                 <FormItem>
                   <FormLabel>Principal Amount</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="1000" {...field} />
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="1000"
+                      {...field}
+                      onChange={(e) => {
+                        const { value } = e.target;
+                        if (/^\d*$/.test(value)) {
+                          field.onChange(value);
+                        }
+                      }}
+                      value={field.value ?? ""}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -288,7 +306,19 @@ export function AddTransactionDialog({
                   <FormItem>
                     <FormLabel>Interest Amount</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="100" {...field} />
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="100"
+                        {...field}
+                        onChange={(e) => {
+                          const { value } = e.target;
+                          if (/^\d*$/.test(value)) {
+                            field.onChange(value);
+                          }
+                        }}
+                        value={field.value ?? ""}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -338,6 +368,7 @@ export function AddTransactionDialog({
                           <Button
                             variant={"ghost"}
                             className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 p-0"
+                            onClick={() => setCalendarOpen((prev) => !prev)}
                           >
                             <CalendarIcon className="h-4 w-4" />
                           </Button>
@@ -371,3 +402,5 @@ export function AddTransactionDialog({
     </Dialog>
   );
 }
+
+    

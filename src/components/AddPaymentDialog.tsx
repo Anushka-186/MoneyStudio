@@ -199,7 +199,19 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                     <FormLabel>Payment Amount</FormLabel>
                      <p className="text-sm text-muted-foreground">Remaining Balance: {formatCurrency(remainingBalance)}</p>
                     <FormControl>
-                      <Input type="number" placeholder="Enter amount" {...field} />
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="Enter amount"
+                        {...field}
+                        onChange={(e) => {
+                          const { value } = e.target;
+                          if (/^\d*$/.test(value)) {
+                            field.onChange(value);
+                          }
+                        }}
+                        value={field.value ?? ''}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -216,3 +228,5 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
     </Dialog>
   );
 }
+
+    
