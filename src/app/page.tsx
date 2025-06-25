@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { DollarSign, Users, TrendingUp, TrendingDown, Wallet } from "lucide-react";
+import { DollarSign, Users, TrendingUp, TrendingDown, Wallet, PlusCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { DueToday } from "@/components/DueToday";
@@ -14,6 +14,7 @@ import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { differenceInCalendarDays } from "date-fns";
+import { Button } from "@/components/ui/button";
 
 const initialClients: Client[] = [
   { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
@@ -183,10 +184,6 @@ export default function Home() {
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <PageHeader
         onAddClient={() => setAddClientOpen(true)}
-        onAddTransaction={() => {
-          setPreselectedClientId(null);
-          setAddTransactionOpen(true);
-        }}
         onAddPayment={() => handleOpenAddPayment(null)}
       />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -257,6 +254,17 @@ export default function Home() {
         onAlterDate={handleAlterDate}
         transaction={selectedTransaction}
       />
+      <Button
+        onClick={() => {
+          setPreselectedClientId(null);
+          setAddTransactionOpen(true);
+        }}
+        className="fixed bottom-8 right-8 z-40 h-16 w-16 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90"
+        size="icon"
+      >
+        <PlusCircle className="h-8 w-8" />
+        <span className="sr-only">New Transaction</span>
+      </Button>
     </div>
   );
 }
