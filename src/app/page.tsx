@@ -28,6 +28,7 @@ export default function Home() {
   const [isAlterDateOpen, setAlterDateOpen] = useState(false);
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
+  const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -68,6 +69,12 @@ export default function Home() {
         description: `${client.name} has been successfully added.`,
       });
       setAddClientOpen(false);
+
+      if (isAddingClientFromTransaction) {
+        setPreselectedClientId(newClient.id);
+        setAddTransactionOpen(true);
+        setIsAddingClientFromTransaction(false);
+      }
     }
   };
 
@@ -152,6 +159,12 @@ export default function Home() {
     setSelectedTransactionId(transactionId);
     setAlterDateOpen(true);
   }
+
+  const handleInitiateAddClientFromTransaction = () => {
+    setAddTransactionOpen(false);
+    setIsAddingClientFromTransaction(true);
+    setAddClientOpen(true);
+  };
   
   const transactionsWithClient: TransactionWithClient[] = useMemo(() => {
     const clientMap = new Map(clients.map(c => [c.id, c.name]));
@@ -230,7 +243,13 @@ export default function Home() {
       </main>
       <AddClientDialog
         isOpen={isAddClientOpen}
-        onOpenChange={setAddClientOpen}
+        onOpenChange={(isOpen) => {
+          setAddClientOpen(isOpen);
+          if (!isOpen && isAddingClientFromTransaction) {
+            setAddTransactionOpen(true);
+            setIsAddingClientFromTransaction(false);
+          }
+        }}
         onAddClient={handleAddClient}
       />
       <AddTransactionDialog
@@ -244,6 +263,7 @@ export default function Home() {
         onAddTransaction={handleAddTransaction}
         clients={clients}
         preselectedClientId={preselectedClientId}
+        onAddNewClient={handleInitiateAddClientFromTransaction}
       />
       <AddPaymentDialog
         isOpen={isAddPaymentOpen}

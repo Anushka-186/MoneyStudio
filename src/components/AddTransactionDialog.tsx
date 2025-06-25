@@ -65,6 +65,7 @@ type AddTransactionDialogProps = {
   onAddTransaction: (transaction: Omit<Transaction, "id" | "payments" | "creationDate">) => void;
   clients: Client[];
   preselectedClientId?: string | null;
+  onAddNewClient: () => void;
 };
 
 export function AddTransactionDialog({
@@ -73,6 +74,7 @@ export function AddTransactionDialog({
   onAddTransaction,
   clients,
   preselectedClientId,
+  onAddNewClient,
 }: AddTransactionDialogProps) {
   const [isClientPopoverOpen, setClientPopoverOpen] = useState(false);
   const [isCalendarOpen, setCalendarOpen] = useState(false);
@@ -176,7 +178,22 @@ export function AddTransactionDialog({
                       <Command>
                         <CommandInput placeholder="Search client..." />
                         <CommandList>
-                          <CommandEmpty>No client found.</CommandEmpty>
+                          <CommandEmpty>
+                             <div className="py-2 text-center text-sm">
+                              No client found.
+                              <Button
+                                type="button"
+                                variant="link"
+                                className="mt-1 h-auto p-0"
+                                onClick={() => {
+                                  setClientPopoverOpen(false);
+                                  onAddNewClient();
+                                }}
+                              >
+                                Add a new client?
+                              </Button>
+                            </div>
+                          </CommandEmpty>
                           <CommandGroup>
                             {clients.map((client) => (
                               <CommandItem
