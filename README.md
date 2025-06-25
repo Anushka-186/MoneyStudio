@@ -1,6 +1,6 @@
-# LoanTrack
+# Billionaire
 
-LoanTrack is a Next.js application designed to help you manage and track loans efficiently.
+Billionaire is a Next.js application designed to help you manage and track loans efficiently.
 
 ## Core Features
 
