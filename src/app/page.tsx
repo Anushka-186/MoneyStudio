@@ -29,6 +29,7 @@ export default function Home() {
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
   const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
+  const [transactionFilter, setTransactionFilter] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -174,6 +175,15 @@ export default function Home() {
     })).sort((a, b) => b.dueDate.getTime() - a.dueDate.getTime());
   }, [clients, transactions]);
 
+  const filteredTransactions = useMemo(() => {
+    if (!transactionFilter) {
+      return transactionsWithClient;
+    }
+    return transactionsWithClient.filter(t =>
+      t.clientName.toLowerCase().includes(transactionFilter.toLowerCase())
+    );
+  }, [transactionsWithClient, transactionFilter]);
+
   const stats = useMemo(() => {
     let totalOutstanding = 0;
     let totalPaid = 0;
@@ -234,10 +244,12 @@ export default function Home() {
         <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
           <DueToday transactions={transactionsWithClient} />
           <TransactionList 
-            transactions={transactionsWithClient}
+            transactions={filteredTransactions}
             onUpdateStatus={handleUpdateTransactionStatus}
             onAlterDate={handleOpenAlterDate}
             onAddPayment={(id) => handleOpenAddPayment(id)}
+            filterValue={transactionFilter}
+            onFilterChange={setTransactionFilter}
           />
         </div>
       </main>
