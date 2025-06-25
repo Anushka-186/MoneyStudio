@@ -29,7 +29,6 @@ import { cn, formatDate } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { CalendarIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 
 const alterDateSchema = z.object({
   dueDate: z.date({ required_error: "A due date is required." }),
@@ -133,9 +132,12 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
                   checked={recalculateInterest}
                   onCheckedChange={(checked) => setRecalculateInterest(Boolean(checked))}
                 />
-                <Label htmlFor="recalculate-interest" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                <label
+                  htmlFor="recalculate-interest"
+                  className="text-sm font-medium leading-none"
+                >
                   Recalculate interest for the new period
-                </Label>
+                </label>
               </div>
             )}
             <DialogFooter>
