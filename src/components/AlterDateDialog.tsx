@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -28,7 +27,8 @@ import type { TransactionWithClient } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { CalendarIcon } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 const alterDateSchema = z.object({
   dueDate: z.date({ required_error: "A due date is required." }),
@@ -129,21 +129,22 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
                 </FormItem>
               )}
             />
-            {transaction.interestType === 'rate' && (
-              <div className="flex items-center space-x-2 pt-2">
-                <Checkbox
-                  id="recalculate-interest"
-                  checked={recalculateInterest}
-                  onCheckedChange={(checked) => setRecalculateInterest(Boolean(checked))}
-                />
-                <label
-                  htmlFor="recalculate-interest"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Recalculate interest for the new period
-                </label>
-              </div>
-            )}
+            
+            <div className="flex items-center space-x-2 pt-2">
+              <Switch
+                id="recalculate-interest"
+                checked={recalculateInterest}
+                onCheckedChange={setRecalculateInterest}
+                disabled={transaction.interestType !== 'rate'}
+              />
+              <Label 
+                htmlFor="recalculate-interest"
+                className={cn(transaction.interestType !== 'rate' && 'text-muted-foreground cursor-not-allowed')}
+              >
+                Recalculate interest for the new period
+              </Label>
+            </div>
+
             <DialogFooter>
               <Button type="submit">Save New Date</Button>
             </DialogFooter>
