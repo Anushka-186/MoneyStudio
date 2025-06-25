@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const paymentSchema = z.object({
   clientId: z.string().min(1, { message: "Please select a client." }),
   transactionId: z.string().min(1, { message: "Please select a loan." }),
-  amount: z.coerce.number().positive({ message: "Payment amount must be positive." }),
+  amount: z.coerce.number().int({ message: "Payment must be a whole number." }).positive({ message: "Payment amount must be positive." }),
 });
 
 type PaymentFormValues = z.infer<typeof paymentSchema>;

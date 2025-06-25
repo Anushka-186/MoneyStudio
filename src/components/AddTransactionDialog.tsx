@@ -34,10 +34,10 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 
 const transactionSchema = z.object({
   clientId: z.string({ required_error: "Please select a client." }),
-  principal: z.coerce.number().positive({ message: "Principal must be a positive number." }),
+  principal: z.coerce.number().int({ message: "Principal must be a whole number." }).positive({ message: "Principal must be a positive number." }),
   dueDate: z.date({ required_error: "A due date is required." }),
   interestType: z.enum(['amount', 'rate']).default('amount'),
-  interestAmount: z.coerce.number().min(0).optional(),
+  interestAmount: z.coerce.number().int({ message: "Interest must be a whole number." }).min(0, { message: "Interest must be non-negative." }).optional(),
   interestRate: z.coerce.number().min(0).optional(),
 }).superRefine((data, ctx) => {
     if (data.interestType === 'amount' && (data.interestAmount === undefined || data.interestAmount < 0)) {
@@ -112,7 +112,7 @@ export function AddTransactionDialog({
       if (daysDiff > 0) {
         const annualRateAsDecimal = data.interestRate / 100;
         interest = data.principal * annualRateAsDecimal * (daysDiff / 365);
-        interest = Math.round(interest * 100) / 100; // Round to 2 decimal places
+        interest = Math.ceil(interest);
       }
     }
 

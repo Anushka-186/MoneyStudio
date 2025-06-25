@@ -6,10 +6,13 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number) {
+  const roundedAmount = Math.ceil(amount);
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-  }).format(amount);
+    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+  }).format(roundedAmount);
 }
 
 export function formatDate(date: Date) {

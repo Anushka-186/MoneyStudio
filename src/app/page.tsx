@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -134,7 +133,7 @@ export default function Home() {
           if (daysDiff >= 0) {
             const annualRateAsDecimal = t.interestRate / 100;
             let newInterest = t.principal * annualRateAsDecimal * (daysDiff / 365);
-            newInterest = Math.round(newInterest * 100) / 100;
+            newInterest = Math.ceil(newInterest);
             return { ...t, dueDate: newDate, interest: newInterest };
           }
         }
