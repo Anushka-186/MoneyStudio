@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bell, Wallet } from "lucide-react";
@@ -11,12 +12,17 @@ type DueTodayProps = {
 };
 
 export function DueToday({ transactions }: DueTodayProps) {
-  const today = new Date();
-  const dueTodayTransactions = transactions.filter(
-    (t) =>
-      t.status === 'pending' &&
-      new Date(t.dueDate).toDateString() === today.toDateString()
-  );
+  const [dueTodayTransactions, setDueTodayTransactions] = useState<TransactionWithClient[]>([]);
+
+  useEffect(() => {
+    const today = new Date();
+    const filteredTransactions = transactions.filter(
+      (t) =>
+        t.status === 'pending' &&
+        new Date(t.dueDate).toDateString() === today.toDateString()
+    );
+    setDueTodayTransactions(filteredTransactions);
+  }, [transactions]);
 
   return (
     <Card className="xl:col-span-1">
