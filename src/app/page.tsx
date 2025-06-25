@@ -21,6 +21,7 @@ import { ClientListDialog } from "@/components/ClientListDialog";
 export default function Home() {
   const [clients, setClients] = useState<Client[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactionsWithClient, setTransactionsWithClient] = useState<TransactionWithClient[]>([]);
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isClientListOpen, setClientListOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
@@ -48,6 +49,17 @@ export default function Home() {
     ];
     setTransactions(initialTransactions);
   }, []);
+
+  useEffect(() => {
+    const clientMap = new Map(clients.map(c => [c.id, c.name]));
+    const processedTransactions = transactions
+      .map(t => ({
+        ...t,
+        clientName: clientMap.get(t.clientId) || "Unknown Client"
+      }))
+      .sort((a, b) => b.dueDate.getTime() - a.dueDate.getTime());
+    setTransactionsWithClient(processedTransactions);
+  }, [clients, transactions]);
 
   const handleAddClient = (client: Omit<Client, 'id'>) => {
     const existingClient = clients.find(
@@ -167,14 +179,6 @@ export default function Home() {
     setAddClientOpen(true);
   };
   
-  const transactionsWithClient: TransactionWithClient[] = useMemo(() => {
-    const clientMap = new Map(clients.map(c => [c.id, c.name]));
-    return transactions.map(t => ({
-      ...t,
-      clientName: clientMap.get(t.clientId) || "Unknown Client"
-    })).sort((a, b) => b.dueDate.getTime() - a.dueDate.getTime());
-  }, [clients, transactions]);
-
   const filteredTransactions = useMemo(() => {
     if (!transactionFilter) {
       return transactionsWithClient;
