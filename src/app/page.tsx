@@ -16,6 +16,7 @@ import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { differenceInCalendarDays } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { ClientListDialog } from "@/components/ClientListDialog";
 
 const initialClients: Client[] = [
   { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
@@ -27,6 +28,7 @@ export default function Home() {
   const [clients, setClients] = useState<Client[]>(initialClients);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isAddClientOpen, setAddClientOpen] = useState(false);
+  const [isClientListOpen, setClientListOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
   const [isAddPaymentOpen, setAddPaymentOpen] = useState(false);
   const [isAlterDateOpen, setAlterDateOpen] = useState(false);
@@ -200,6 +202,7 @@ export default function Home() {
             value={clients.length.toString()}
             icon={Users}
             description="Number of active clients"
+            onClick={() => setClientListOpen(true)}
           />
           <StatCard
             title="Total Paid"
@@ -254,6 +257,12 @@ export default function Home() {
         onOpenChange={setAlterDateOpen}
         onAlterDate={handleAlterDate}
         transaction={selectedTransaction}
+      />
+      <ClientListDialog
+        isOpen={isClientListOpen}
+        onOpenChange={setClientListOpen}
+        clients={clients}
+        transactions={transactions}
       />
       <Button
         onClick={() => {
