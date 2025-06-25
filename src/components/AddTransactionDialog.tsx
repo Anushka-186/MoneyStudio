@@ -80,8 +80,13 @@ export function AddTransactionDialog({
   const form = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
+      clientId: undefined,
+      principal: undefined,
+      dueDate: undefined,
       interestType: 'amount',
-    }
+      interestAmount: undefined,
+      interestRate: undefined,
+    },
   });
 
   const interestType = form.watch("interestType");
@@ -90,9 +95,11 @@ export function AddTransactionDialog({
     if (isOpen) {
       if (preselectedClientId) {
         form.setValue('clientId', preselectedClientId);
+      } else {
+        form.reset();
       }
     } else {
-       form.reset({ interestType: 'amount', principal: 0, interestAmount: 0, interestRate: 0, clientId: undefined, dueDate: undefined });
+       form.reset();
     }
   }, [isOpen, preselectedClientId, form]);
 

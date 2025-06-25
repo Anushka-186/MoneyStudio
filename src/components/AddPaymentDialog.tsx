@@ -41,6 +41,11 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
 
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
+    defaultValues: {
+      clientId: undefined,
+      transactionId: undefined,
+      amount: undefined,
+    },
   });
   
   const selectedClientId = form.watch("clientId");
@@ -65,18 +70,14 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
   useEffect(() => {
     if (isOpen) {
       if (transaction) {
-        form.reset({
-          clientId: transaction.clientId,
-          transactionId: transaction.id,
-          amount: 0,
-        });
+        form.setValue("clientId", transaction.clientId);
+        form.setValue("transactionId", transaction.id);
+        form.setValue("amount", 0);
+      } else {
+        form.reset();
       }
     } else {
-      form.reset({
-        clientId: undefined,
-        transactionId: undefined,
-        amount: undefined,
-      });
+      form.reset();
     }
   }, [isOpen, transaction, form]);
 
