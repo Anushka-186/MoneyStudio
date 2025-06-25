@@ -24,7 +24,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
 import type { Client, Transaction } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
 import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
@@ -75,7 +74,6 @@ export function AddTransactionDialog({
   clients,
   preselectedClientId,
 }: AddTransactionDialogProps) {
-  const { toast } = useToast();
   const [isClientPopoverOpen, setClientPopoverOpen] = useState(false);
   const form = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
@@ -92,16 +90,16 @@ export function AddTransactionDialog({
   const interestType = form.watch("interestType");
 
   useEffect(() => {
-    if (isOpen) {
-      if (preselectedClientId) {
-        form.setValue('clientId', preselectedClientId);
-      } else {
-        form.reset();
-      }
-    } else {
-       form.reset();
-    }
+    form.reset({
+      clientId: preselectedClientId ?? undefined,
+      principal: undefined,
+      dueDate: undefined,
+      interestType: 'amount',
+      interestAmount: undefined,
+      interestRate: undefined,
+    });
   }, [isOpen, preselectedClientId, form]);
+
 
   const onSubmit = (data: TransactionFormValues) => {
     let interest = 0;
@@ -128,10 +126,6 @@ export function AddTransactionDialog({
         interestRate: data.interestRate
     });
 
-    toast({
-      title: "Transaction Added",
-      description: "The new loan has been successfully recorded.",
-    });
     onOpenChange(false);
   };
 

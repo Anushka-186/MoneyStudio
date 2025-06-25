@@ -65,8 +65,36 @@ export default function Home() {
   };
 
   const handleAddTransaction = (transaction: Omit<Transaction, 'id' | 'payments'>) => {
-    const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, payments: [] };
-    setTransactions(prev => [...prev, newTransaction]);
+    const existingPendingLoan = transactions.find(
+      (t) => t.clientId === transaction.clientId && t.status === 'pending'
+    );
+
+    if (existingPendingLoan) {
+      setTransactions(prev => prev.map(t => {
+        if (t.id === existingPendingLoan.id) {
+          return {
+            ...t,
+            principal: t.principal + transaction.principal,
+            interest: t.interest + transaction.interest,
+            dueDate: transaction.dueDate,
+            interestType: 'amount', 
+            interestRate: undefined,
+          };
+        }
+        return t;
+      }));
+      toast({
+        title: "Loan Updated",
+        description: `The new amount has been added to the client's existing pending loan.`,
+      });
+    } else {
+      const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, payments: [] };
+      setTransactions(prev => [...prev, newTransaction]);
+      toast({
+        title: "Transaction Added",
+        description: "The new loan has been successfully recorded.",
+      });
+    }
   };
 
   const handleUpdateTransactionStatus = (id: string, status: 'paid' | 'pending') => {
@@ -211,10 +239,10 @@ export default function Home() {
       <AddTransactionDialog
         isOpen={isAddTransactionOpen}
         onOpenChange={(isOpen) => {
-          setAddTransactionOpen(isOpen);
           if (!isOpen) {
             setPreselectedClientId(null);
           }
+          setAddTransactionOpen(isOpen);
         }}
         onAddTransaction={handleAddTransaction}
         clients={clients}
