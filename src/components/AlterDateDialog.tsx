@@ -46,6 +46,7 @@ type AlterDateDialogProps = {
 export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction }: AlterDateDialogProps) {
   const { toast } = useToast();
   const [recalculateInterest, setRecalculateInterest] = useState(true);
+  const [isCalendarOpen, setCalendarOpen] = useState(false);
   
   const form = useForm<AlterDateFormValues>({
     resolver: zodResolver(alterDateSchema),
@@ -92,7 +93,7 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>New Due Date</FormLabel>
-                   <Popover>
+                   <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -115,7 +116,10 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
                       <Calendar
                         mode="single"
                         selected={field.value}
-                        onSelect={field.onChange}
+                        onSelect={(date) => {
+                          field.onChange(date);
+                          setCalendarOpen(false);
+                        }}
                         disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                         initialFocus
                       />
@@ -126,7 +130,7 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
               )}
             />
             {transaction.interestType === 'rate' && (
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 pt-2">
                 <Checkbox
                   id="recalculate-interest"
                   checked={recalculateInterest}
@@ -134,7 +138,7 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
                 />
                 <label
                   htmlFor="recalculate-interest"
-                  className="text-sm font-medium leading-none"
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   Recalculate interest for the new period
                 </label>
