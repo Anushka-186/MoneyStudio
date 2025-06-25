@@ -19,10 +19,10 @@ export function PageHeader({ onAddClient, onAddPayment }: PageHeaderProps) {
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
         <div className="ml-auto flex-1 sm:flex-initial">
           <div className="flex items-center gap-4">
-            <Button onClick={onAddClient}>
+            <Button variant="outline" onClick={onAddClient}>
               <PlusCircle className="mr-2 h-4 w-4" /> Add Client
             </Button>
-            <Button onClick={onAddPayment}>
+            <Button onClick={onAddPayment} className="bg-accent text-accent-foreground hover:bg-accent/90">
               <Wallet className="mr-2 h-4 w-4" /> Record Payment
             </Button>
           </div>
