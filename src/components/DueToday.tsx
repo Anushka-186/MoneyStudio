@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -25,7 +26,7 @@ export function DueToday({ transactions }: DueTodayProps) {
   }, [transactions]);
 
   return (
-    <Card className="xl:col-span-1">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-lg font-medium flex items-center gap-2">
           <Bell className="h-5 w-5 text-primary" />

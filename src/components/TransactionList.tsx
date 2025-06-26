@@ -90,7 +90,7 @@ export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onA
   };
 
   return (
-    <Card className="xl:col-span-2">
+    <Card>
       <CardHeader>
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="grid gap-2">

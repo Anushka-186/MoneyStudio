@@ -218,6 +218,7 @@ export default function Home() {
         onAddPayment={() => handleOpenAddPayment(null)}
       />
       <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-6 md:gap-8 md:p-8">
+        <DueToday transactions={transactionsWithClient} />
         <div className="grid gap-4 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
           <StatCard
             title="Total Outstanding"
@@ -245,8 +246,7 @@ export default function Home() {
             description="Number of active loans"
           />
         </div>
-        <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-          <DueToday transactions={transactionsWithClient} />
+        <div className="grid gap-4 md:gap-8">
           <TransactionList 
             transactions={filteredTransactions}
             onUpdateStatus={handleUpdateTransactionStatus}
