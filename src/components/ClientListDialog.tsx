@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -94,8 +95,8 @@ export function ClientListDialog({ isOpen, onOpenChange, clients, transactions }
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Due Date</TableHead>
-                                    <TableHead>Principal</TableHead>
-                                    <TableHead>Interest</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Principal</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Interest</TableHead>
                                     <TableHead className="text-right">Remaining</TableHead>
                                     <TableHead className="text-center">Status</TableHead>
                                 </TableRow>
@@ -107,8 +108,8 @@ export function ClientListDialog({ isOpen, onOpenChange, clients, transactions }
                                     return (
                                         <TableRow key={t.id}>
                                             <TableCell>{formatDate(t.dueDate)}</TableCell>
-                                            <TableCell>{formatCurrency(t.principal)}</TableCell>
-                                            <TableCell>{formatCurrency(t.interest)}</TableCell>
+                                            <TableCell className="hidden sm:table-cell">{formatCurrency(t.principal)}</TableCell>
+                                            <TableCell className="hidden sm:table-cell">{formatCurrency(t.interest)}</TableCell>
                                             <TableCell className="text-right">{formatCurrency(remainingBalance)}</TableCell>
                                             <TableCell className="text-center">
                                                 <Badge variant={t.status === 'paid' ? 'secondary' : 'destructive'} className={t.status === 'paid' ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>

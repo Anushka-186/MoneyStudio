@@ -57,7 +57,7 @@ export default function Home() {
         ...t,
         clientName: clientMap.get(t.clientId) || "Unknown Client"
       }))
-      .sort((a, b) => b.dueDate.getTime() - a.dueDate.getTime());
+      .sort((a, b) => b.creationDate.getTime() - a.creationDate.getTime());
     setTransactionsWithClient(processedTransactions);
   }, [clients, transactions]);
 
@@ -217,8 +217,8 @@ export default function Home() {
         onAddClient={() => setAddClientOpen(true)}
         onAddPayment={() => handleOpenAddPayment(null)}
       />
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+      <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-6 md:gap-8 md:p-8">
+        <div className="grid gap-4 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
           <StatCard
             title="Total Outstanding"
             value={formatCurrency(stats.totalOutstanding)}

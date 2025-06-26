@@ -122,7 +122,7 @@ export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onA
           <TableHeader>
             <TableRow>
               <TableHead>Client</TableHead>
-              <TableHead className="hidden md:table-cell">Due Date</TableHead>
+              <TableHead className="hidden sm:table-cell">Due Date</TableHead>
               <TableHead className="text-right">Remaining</TableHead>
               <TableHead className="text-center">Status</TableHead>
               <TableHead>
@@ -139,14 +139,14 @@ export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onA
                 <TableRow key={t.id}>
                   <TableCell>
                     <div className="font-medium">{t.clientName}</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
+                    <div className="hidden text-sm text-muted-foreground sm:inline">
                       Principal: {formatCurrency(t.principal)}
                     </div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
+                    <div className="hidden text-sm text-muted-foreground sm:inline">
                       Interest: {formatCurrency(t.interest)} {t.interestRate != null ? `(${t.interestRate}% p.a.)` : ''}
                     </div>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">{formatDate(t.dueDate)}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{formatDate(t.dueDate)}</TableCell>
                   <TableCell className="text-right">{formatCurrency(remainingBalance)}</TableCell>
                   <TableCell className="text-center">
                     <Badge variant={t.status === 'paid' ? 'secondary' : 'destructive'} className={t.status === 'paid' ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>
