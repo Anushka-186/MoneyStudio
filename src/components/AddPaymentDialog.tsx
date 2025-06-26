@@ -112,7 +112,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Client</FormLabel>
-                  <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen}>
+                  <Popover modal={false} open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
