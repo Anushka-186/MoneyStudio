@@ -21,7 +21,6 @@ import { ClientListDialog } from "@/components/ClientListDialog";
 export default function Home() {
   const [clients, setClients] = useState<Client[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [transactionsWithClient, setTransactionsWithClient] = useState<TransactionWithClient[]>([]);
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isClientListOpen, setClientListOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
@@ -50,16 +49,19 @@ export default function Home() {
     setTransactions(initialTransactions);
   }, []);
 
-  useEffect(() => {
+  const transactionsWithClient = useMemo(() => {
     const clientMap = new Map(clients.map(c => [c.id, c.name]));
-    const processedTransactions = transactions
+    return transactions
       .map(t => ({
         ...t,
         clientName: clientMap.get(t.clientId) || "Unknown Client"
       }))
-      .sort((a, b) => b.creationDate.getTime() - a.creationDate.getTime());
-    setTransactionsWithClient(processedTransactions);
   }, [clients, transactions]);
+
+  const sortedTransactionsWithClient = useMemo(() => {
+    return [...transactionsWithClient].sort((a, b) => b.creationDate.getTime() - a.creationDate.getTime());
+  }, [transactionsWithClient]);
+
 
   const handleAddClient = (client: Omit<Client, 'id'>) => {
     const existingClient = clients.find(
@@ -181,12 +183,12 @@ export default function Home() {
   
   const filteredTransactions = useMemo(() => {
     if (!transactionFilter) {
-      return transactionsWithClient;
+      return sortedTransactionsWithClient;
     }
-    return transactionsWithClient.filter(t =>
+    return sortedTransactionsWithClient.filter(t =>
       t.clientName.toLowerCase().includes(transactionFilter.toLowerCase())
     );
-  }, [transactionsWithClient, transactionFilter]);
+  }, [sortedTransactionsWithClient, transactionFilter]);
 
   const stats = useMemo(() => {
     let totalOutstanding = 0;
@@ -219,7 +221,7 @@ export default function Home() {
       />
       <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-6 md:gap-8 md:p-8">
         <DueToday transactions={transactionsWithClient} />
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
           <StatCard
             title="Total Outstanding"
             value={formatCurrency(stats.totalOutstanding)}
@@ -306,11 +308,10 @@ export default function Home() {
           setPreselectedClientId(null);
           setAddTransactionOpen(true);
         }}
-        className="fixed bottom-8 right-8 z-40 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
-        size="icon"
+        className="fixed bottom-8 right-8 z-40 rounded-lg bg-primary/90 text-primary-foreground shadow-lg hover:bg-primary"
       >
-        <PlusCircle className="h-10 w-10" />
-        <span className="sr-only">New Transaction</span>
+        <PlusCircle />
+        <span>New Transaction</span>
       </Button>
     </div>
   );
