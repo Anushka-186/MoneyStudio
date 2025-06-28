@@ -96,7 +96,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={false}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
@@ -137,6 +137,11 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                                 value={client.name}
                                 key={client.id}
                                 onSelect={() => {
+                                  form.setValue("clientId", client.id);
+                                  form.setValue("transactionId", "");
+                                  setClientPopoverOpen(false);
+                                }}
+                                onClick={() => {
                                   form.setValue("clientId", client.id);
                                   form.setValue("transactionId", "");
                                   setClientPopoverOpen(false);

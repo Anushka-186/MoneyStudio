@@ -153,7 +153,7 @@ export function AddTransactionDialog({
   const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange} modal={false}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>New Loan Transaction</DialogTitle>
@@ -217,6 +217,10 @@ export function AddTransactionDialog({
                                 value={client.name}
                                 key={client.id}
                                 onSelect={() => {
+                                  form.setValue("clientId", client.id);
+                                  setClientPopoverOpen(false);
+                                }}
+                                onClick={() => {
                                   form.setValue("clientId", client.id);
                                   setClientPopoverOpen(false);
                                 }}
