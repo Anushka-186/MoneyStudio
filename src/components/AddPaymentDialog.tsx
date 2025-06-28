@@ -97,7 +97,15 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent
+        className="sm:max-w-[425px]"
+        onPointerDownOutside={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('[cmdk-root]')) {
+            e.preventDefault();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
@@ -126,7 +134,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" onInteractOutside={(e) => { e.preventDefault(); }}>
+                    <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
                       <Command>
                         <CommandInput placeholder="Search client..." />
                         <CommandList>
