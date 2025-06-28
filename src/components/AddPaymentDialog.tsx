@@ -97,7 +97,15 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent 
+        className="sm:max-w-[425px]"
+        onPointerDownOutside={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('[data-radix-popper-content-wrapper]')) {
+            e.preventDefault();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
@@ -112,7 +120,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Client</FormLabel>
-                  <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen} modal={true}>
+                  <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
