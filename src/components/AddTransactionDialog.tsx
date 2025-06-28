@@ -145,14 +145,7 @@ export function AddTransactionDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent
-        onPointerDownOutside={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.closest('[cmdk-root]')) {
-            e.preventDefault();
-          }
-        }}
-        className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>New Loan Transaction</DialogTitle>
           <DialogDescription>
@@ -167,7 +160,7 @@ export function AddTransactionDialog({
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Client</FormLabel>
-                  <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen}>
+                  <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen} modal={true}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
