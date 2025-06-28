@@ -158,7 +158,7 @@ export function AddTransactionDialog({
         className="sm:max-w-[425px]"
         onPointerDownOutside={(e) => {
           const target = e.target as HTMLElement;
-          if (target.closest('[cmdk-list]')) {
+          if (target.closest('[data-radix-popper-content-wrapper]')) {
             e.preventDefault();
           }
         }}
@@ -410,5 +410,3 @@ export function AddTransactionDialog({
     </Dialog>
   );
 }
-
-    
