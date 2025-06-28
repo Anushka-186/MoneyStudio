@@ -153,16 +153,8 @@ export function AddTransactionDialog({
   const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-[425px]"
-        onPointerDownOutside={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.closest('[cmdk-root]')) {
-            e.preventDefault();
-          }
-        }}
-      >
+    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={false}>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>New Loan Transaction</DialogTitle>
           <DialogDescription>
