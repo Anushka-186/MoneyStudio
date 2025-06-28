@@ -97,7 +97,14 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent
+        className="sm:max-w-[425px]"
+        onPointerDownOutside={(e) => {
+          if (e.target.closest('[cmdk-root]')) {
+            e.preventDefault();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
