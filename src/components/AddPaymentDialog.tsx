@@ -96,15 +96,8 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-[425px]"
-        onPointerDownOutside={(e) => {
-          if (e.target.closest('[cmdk-root]')) {
-            e.preventDefault();
-          }
-        }}
-      >
+    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={false}>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
@@ -144,11 +137,6 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                                 value={client.name}
                                 key={client.id}
                                 onSelect={() => {
-                                  form.setValue("clientId", client.id);
-                                  form.setValue("transactionId", "");
-                                  setClientPopoverOpen(false);
-                                }}
-                                onClick={() => {
                                   form.setValue("clientId", client.id);
                                   form.setValue("transactionId", "");
                                   setClientPopoverOpen(false);
