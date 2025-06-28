@@ -143,18 +143,16 @@ export function AddTransactionDialog({
     onOpenChange(false);
   };
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      setIsAddingClientFromTransaction(false);
-    }
-    onOpenChange(open);
-  }
-  
-  const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
-
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={false}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('[cmdk-root]')) {
+            e.preventDefault();
+          }
+        }}
+        className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>New Loan Transaction</DialogTitle>
           <DialogDescription>
@@ -226,10 +224,7 @@ export function AddTransactionDialog({
                       type="button"
                       variant="link"
                       className="h-auto p-0"
-                      onClick={() => {
-                        onAddNewClient();
-                        setIsAddingClientFromTransaction(true);
-                      }}
+                      onClick={onAddNewClient}
                     >
                       Add a new one
                     </Button>
