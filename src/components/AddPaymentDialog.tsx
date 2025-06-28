@@ -96,8 +96,8 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={false}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
