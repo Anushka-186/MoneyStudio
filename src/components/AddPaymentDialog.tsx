@@ -97,7 +97,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
@@ -126,7 +126,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                    <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" onInteractOutside={(e) => { e.preventDefault(); }}>
                       <Command>
                         <CommandInput placeholder="Search client..." />
                         <CommandList>
