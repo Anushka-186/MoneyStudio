@@ -41,11 +41,24 @@ export default function Home() {
     ];
     setClients(initialClients);
 
+    const today = new Date();
     const initialTransactions: Transaction[] = [
-      { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'pending', payments: [] },
-      { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(new Date().getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
-      { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(new Date().getDate() - 10)), creationDate: new Date(new Date().setDate(new Date().getDate() - 40)), status: 'paid', payments: [] },
-      { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(), creationDate: new Date(new Date().setDate(new Date().getDate() - 20)), status: 'pending', payments: [], interestType: 'rate', interestRate: 12 },
+      // Due Today
+      { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(today), creationDate: new Date(new Date().setDate(today.getDate() - 30)), status: 'pending', payments: [] },
+      // Due in the future
+      { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(today.getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
+      // Paid
+      { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(today.getDate() - 10)), creationDate: new Date(new Date().setDate(today.getDate() - 40)), status: 'paid', payments: [] },
+       // Due Today
+      { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(today), creationDate: new Date(new Date().setDate(today.getDate() - 20)), status: 'pending', payments: [], interestType: 'rate', interestRate: 12 },
+      // Missed - 1 day ago
+      { id: "t5", clientId: "2", principal: 700, interest: 70, dueDate: new Date(new Date().setDate(today.getDate() - 1)), creationDate: new Date(new Date().setDate(today.getDate() - 15)), status: 'pending', payments: [] },
+      // Missed - 2 days ago
+      { id: "t6", clientId: "3", principal: 300, interest: 30, dueDate: new Date(new Date().setDate(today.getDate() - 2)), creationDate: new Date(new Date().setDate(today.getDate() - 25)), status: 'pending', payments: [] },
+      // Missed - 3 days ago
+      { id: "t7", clientId: "1", principal: 900, interest: 90, dueDate: new Date(new Date().setDate(today.getDate() - 3)), creationDate: new Date(new Date().setDate(today.getDate() - 35)), status: 'pending', payments: [] },
+       // Missed - 4 days ago (should not show up)
+      { id: "t8", clientId: "2", principal: 100, interest: 10, dueDate: new Date(new Date().setDate(today.getDate() - 4)), creationDate: new Date(new Date().setDate(today.getDate() - 45)), status: 'pending', payments: [] },
     ];
     setTransactions(initialTransactions);
   }, []);
