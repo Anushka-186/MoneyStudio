@@ -30,6 +30,7 @@ export default function Home() {
   const [preselectedClientId, setPreselectedClientId] = useState<string | null>(null);
   const [isAddingClientFromTransaction, setIsAddingClientFromTransaction] = useState(false);
   const [transactionFilter, setTransactionFilter] = useState('');
+  const [selectedDueDate, setSelectedDueDate] = useState(new Date());
   const { toast } = useToast();
 
   useEffect(() => {
@@ -220,7 +221,11 @@ export default function Home() {
         onAddPayment={() => handleOpenAddPayment(null)}
       />
       <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-6 md:gap-8 md:p-8">
-        <DueToday transactions={transactionsWithClient} />
+        <DueToday
+          transactions={transactionsWithClient}
+          selectedDate={selectedDueDate}
+          onDateChange={setSelectedDueDate}
+        />
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
           <StatCard
             title="Total Outstanding"
