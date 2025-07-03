@@ -21,6 +21,7 @@ type DueTodayProps = {
 export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayProps) {
   const [dueTransactions, setDueTransactions] = useState<TransactionWithClient[]>([]);
   const [totalDueAmount, setTotalDueAmount] = useState(0);
+  const [isCalendarOpen, setCalendarOpen] = useState(false);
 
   useEffect(() => {
     const filtered = transactions.filter((t) => {
@@ -49,7 +50,7 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
           <span>Payments Due</span>
         </CardTitle>
         <div className="flex items-center gap-4">
-          <Popover>
+          <Popover open={isCalendarOpen} onOpenChange={setCalendarOpen}>
             <PopoverTrigger asChild>
               <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
                 <CalendarIcon className="mr-2 h-4 w-4" />
@@ -60,7 +61,12 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
               <Calendar
                 mode="single"
                 selected={selectedDate}
-                onSelect={(date) => date && onDateChange(date)}
+                onSelect={(date) => {
+                  if (date) {
+                    onDateChange(date);
+                  }
+                  setCalendarOpen(false);
+                }}
                 initialFocus
               />
             </PopoverContent>
@@ -70,7 +76,7 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
       </CardHeader>
       <CardContent className="mt-4">
         <div className="flex justify-between items-center mb-4 p-3 rounded-lg bg-secondary/30">
-            <h3 className="font-semibold text-card-foreground">Total Receivable on {formatDate(selectedDate)}</h3>
+            <h3 className="font-semibold text-card-foreground">Total Receivable around {formatDate(selectedDate)}</h3>
             <p className="font-bold text-lg text-primary">{formatCurrency(totalDueAmount)}</p>
         </div>
         {dueTransactions.length > 0 ? (
@@ -101,7 +107,7 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
           </ul>
         ) : (
           <div className="text-center py-10">
-            <p className="text-muted-foreground">No payments due for the selected date.</p>
+            <p className="text-muted-foreground">No payments due on or 3 days before the selected date.</p>
           </div>
         )}
       </CardContent>
