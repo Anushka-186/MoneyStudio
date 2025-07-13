@@ -96,7 +96,12 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]" onPointerDownOutside={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('[cmdk-root]')) {
+            e.preventDefault();
+          }
+      }}>
         <DialogHeader>
           <DialogTitle>Record a Payment</DialogTitle>
           <DialogDescription>
@@ -111,7 +116,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Client</FormLabel>
-                   <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen} modal={true}>
+                   <Popover open={isClientPopoverOpen} onOpenChange={setClientPopoverOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -186,9 +191,10 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                         {pendingTransactionsForClient.length > 0 ? (
                            pendingTransactionsForClient.map(t => {
                              const balance = t.principal + t.interest - (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
+                             const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
                              return (
                                <SelectItem key={t.id} value={t.id}>
-                                 Due: {formatDate(t.dueDate)} - Rem: {formatCurrency(balance)}
+                                 Due: {formatDate(dueDate)} - Rem: {formatCurrency(balance)}
                                </SelectItem>
                              )
                            })

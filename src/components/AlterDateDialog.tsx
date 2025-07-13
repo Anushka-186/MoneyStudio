@@ -59,7 +59,8 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
 
   useEffect(() => {
     if (isOpen && transaction) {
-      form.setValue("dueDate", transaction.dueDate);
+      const dueDate = transaction.dueDate instanceof Date ? transaction.dueDate : transaction.dueDate.toDate();
+      form.setValue("dueDate", dueDate);
     }
     if (!isOpen) {
         form.reset();
@@ -88,6 +89,9 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
     });
     onOpenChange(false);
   };
+  
+  const transactionDueDate = transaction.dueDate instanceof Date ? transaction.dueDate : transaction.dueDate.toDate();
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -95,7 +99,7 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
         <DialogHeader>
           <DialogTitle>Alter Due Date for {transaction.clientName}</DialogTitle>
           <DialogDescription>
-            Current Due Date: {formatDate(transaction.dueDate)}. Select a new date below.
+            Current Due Date: {formatDate(transactionDueDate)}. Select a new date below.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>

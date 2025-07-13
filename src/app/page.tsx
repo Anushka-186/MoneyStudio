@@ -57,7 +57,7 @@ export default function Home() {
       { id: "t6", clientId: "3", principal: 300, interest: 30, dueDate: new Date(new Date().setDate(today.getDate() - 2)), creationDate: new Date(new Date().setDate(today.getDate() - 25)), status: 'pending', payments: [] },
       // Missed - 3 days ago
       { id: "t7", clientId: "1", principal: 900, interest: 90, dueDate: new Date(new Date().setDate(today.getDate() - 3)), creationDate: new Date(new Date().setDate(today.getDate() - 35)), status: 'pending', payments: [] },
-       // Missed - 4 days ago (should not show up)
+       // Missed - 4 days ago (should not show up in missed list)
       { id: "t8", clientId: "2", principal: 100, interest: 10, dueDate: new Date(new Date().setDate(today.getDate() - 4)), creationDate: new Date(new Date().setDate(today.getDate() - 45)), status: 'pending', payments: [] },
     ];
     setTransactions(initialTransactions);
@@ -73,7 +73,11 @@ export default function Home() {
   }, [clients, transactions]);
 
   const sortedTransactionsWithClient = useMemo(() => {
-    return [...transactionsWithClient].sort((a, b) => b.creationDate.getTime() - a.creationDate.getTime());
+    return [...transactionsWithClient].sort((a, b) => {
+        const dateA = a.creationDate instanceof Date ? a.creationDate : a.creationDate.toDate();
+        const dateB = b.creationDate instanceof Date ? b.creationDate : b.creationDate.toDate();
+        return dateB.getTime() - dateA.getTime();
+    });
   }, [transactionsWithClient]);
 
 
@@ -169,8 +173,9 @@ export default function Home() {
     if (!selectedTransactionId) return;
     setTransactions(prev => prev.map(t => {
       if (t.id === selectedTransactionId) {
+        const creationDate = t.creationDate instanceof Date ? t.creationDate : t.creationDate.toDate();
         if (recalculateInterest && t.interestType === 'rate' && t.interestRate) {
-          const daysDiff = differenceInCalendarDays(newDate, t.creationDate);
+          const daysDiff = differenceInCalendarDays(newDate, creationDate);
           if (daysDiff >= 0) {
             const annualRateAsDecimal = t.interestRate / 100;
             let newInterest = t.principal * annualRateAsDecimal * (daysDiff / 365);

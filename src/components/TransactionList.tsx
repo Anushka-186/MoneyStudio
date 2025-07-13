@@ -61,9 +61,10 @@ export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onA
         const totalAmount = t.principal + t.interest;
         const paidAmount = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
         const remainingBalance = totalAmount - paidAmount;
+        const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
         return [
           `"${t.clientName.replace(/"/g, '""')}"`,
-          formatDate(t.dueDate),
+          formatDate(dueDate),
           t.principal,
           t.interest,
           totalAmount,
@@ -135,6 +136,7 @@ export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onA
               transactions.map((t) => {
                 const totalPayments = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
                 const remainingBalance = t.principal + t.interest - totalPayments;
+                const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
                 return (
                 <TableRow key={t.id}>
                   <TableCell>
@@ -146,7 +148,7 @@ export function TransactionList({ transactions, onUpdateStatus, onAlterDate, onA
                       Interest: {formatCurrency(t.interest)} {t.interestRate != null ? `(${t.interestRate}% p.a.)` : ''}
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">{formatDate(t.dueDate)}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{formatDate(dueDate)}</TableCell>
                   <TableCell className="text-right">{formatCurrency(remainingBalance)}</TableCell>
                   <TableCell className="text-center">
                     <Badge variant={t.status === 'paid' ? 'secondary' : 'destructive'} className={t.status === 'paid' ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}>

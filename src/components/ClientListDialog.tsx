@@ -41,7 +41,11 @@ export function ClientListDialog({ isOpen, onOpenChange, clients, transactions }
   const clientTransactions = useMemo(() => {
       if (!selectedClient) return [];
       return transactions.filter(t => t.clientId === selectedClient.id)
-          .sort((a, b) => b.dueDate.getTime() - a.dueDate.getTime());
+          .sort((a, b) => {
+              const dateA = a.dueDate instanceof Date ? a.dueDate : a.dueDate.toDate();
+              const dateB = b.dueDate instanceof Date ? b.dueDate : b.dueDate.toDate();
+              return dateB.getTime() - dateA.getTime();
+          });
   }, [selectedClient, transactions]);
 
   const handleClose = (open: boolean) => {
@@ -105,9 +109,10 @@ export function ClientListDialog({ isOpen, onOpenChange, clients, transactions }
                                 {clientTransactions.length > 0 ? clientTransactions.map(t => {
                                     const totalPayments = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
                                     const remainingBalance = t.principal + t.interest - totalPayments;
+                                    const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
                                     return (
                                         <TableRow key={t.id}>
-                                            <TableCell>{formatDate(t.dueDate)}</TableCell>
+                                            <TableCell>{formatDate(dueDate)}</TableCell>
                                             <TableCell className="hidden sm:table-cell">{formatCurrency(t.principal)}</TableCell>
                                             <TableCell className="hidden sm:table-cell">{formatCurrency(t.interest)}</TableCell>
                                             <TableCell className="text-right">{formatCurrency(remainingBalance)}</TableCell>

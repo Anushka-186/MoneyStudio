@@ -1,3 +1,4 @@
+import type { Timestamp } from "firebase/firestore";
 
 export interface Client {
   id: string;
@@ -9,16 +10,16 @@ export interface Client {
 export interface Payment {
   id: string;
   amount: number;
-  date: Date;
+  date: Date | Timestamp;
 }
 
 export interface Transaction {
-  id: string;
+  id:string;
   clientId: string;
   principal: number;
   interest: number;
-  dueDate: Date;
-  creationDate: Date;
+  dueDate: Date | Timestamp;
+  creationDate: Date | Timestamp;
   status: 'pending' | 'paid';
   payments?: Payment[];
   interestType?: 'amount' | 'rate';

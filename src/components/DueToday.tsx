@@ -11,7 +11,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Bell, Wallet, Calendar as CalendarIcon, AlertTriangle } from "lucide-react";
 import type { TransactionWithClient } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { differenceInCalendarDays } from "date-fns";
+import { differenceInCalendarDays, startOfDay } from "date-fns";
 
 type DueTodayProps = {
   transactions: TransactionWithClient[];
@@ -26,16 +26,24 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
   const [isCalendarOpen, setCalendarOpen] = useState(false);
 
   useEffect(() => {
+    const today = startOfDay(selectedDate);
+
     const dueTodayTx = transactions.filter((t) => {
       if (t.status !== 'pending') return false;
-      return differenceInCalendarDays(t.dueDate, selectedDate) === 0;
+      const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
+      return differenceInCalendarDays(startOfDay(dueDate), today) === 0;
     });
 
     const missedTx = transactions.filter((t) => {
       if (t.status !== 'pending') return false;
-      const daysDifference = differenceInCalendarDays(selectedDate, t.dueDate);
+      const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
+      const daysDifference = differenceInCalendarDays(today, startOfDay(dueDate));
       return daysDifference > 0 && daysDifference <= 3;
-    }).sort((a,b) => b.dueDate.getTime() - a.dueDate.getTime());
+    }).sort((a,b) => {
+        const dateA = a.dueDate instanceof Date ? a.dueDate : a.dueDate.toDate();
+        const dateB = b.dueDate instanceof Date ? b.dueDate : b.dueDate.toDate();
+        return dateB.getTime() - dateA.getTime();
+    });
 
     const total = dueTodayTx.reduce((sum, t) => {
       const paymentsTotal = (t.payments || []).reduce((s, p) => s + p.amount, 0);
@@ -95,6 +103,7 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
               const totalPayments = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
               const remainingBalance = t.principal + t.interest - totalPayments;
               if (remainingBalance <= 0) return null;
+              const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
               return (
                 <li key={t.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/50">
                   <div className="flex items-center gap-4">
@@ -103,7 +112,7 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
                     </div>
                     <div>
                       <p className="font-semibold text-card-foreground">{t.clientName}</p>
-                      <p className="text-sm text-muted-foreground">Due On: {formatDate(t.dueDate)}</p>
+                      <p className="text-sm text-muted-foreground">Due On: {formatDate(dueDate)}</p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -120,13 +129,14 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
             {dueTransactions.length > 0 && <Separator className="mb-4" />}
             <h4 className="text-md font-semibold mb-3 text-destructive/80 flex items-center gap-2">
               <AlertTriangle className="h-5 w-5" />
-              Recently Missed Payments
+              Recently Missed Payments (Last 3 Days)
             </h4>
             <ul className="space-y-4">
               {missedTransactions.map((t) => {
                 const totalPayments = (t.payments || []).reduce((sum, p) => sum + p.amount, 0);
                 const remainingBalance = t.principal + t.interest - totalPayments;
                 if (remainingBalance <= 0) return null;
+                const dueDate = t.dueDate instanceof Date ? t.dueDate : t.dueDate.toDate();
                 return (
                   <li key={t.id} className="flex items-center justify-between p-3 rounded-lg bg-destructive/5 border-l-4 border-destructive/50">
                     <div className="flex items-center gap-4">
@@ -135,7 +145,7 @@ export function DueToday({ transactions, selectedDate, onDateChange }: DueTodayP
                       </div>
                       <div>
                         <p className="font-semibold text-card-foreground">{t.clientName}</p>
-                        <p className="text-sm text-destructive/90">Was Due: {formatDate(t.dueDate)}</p>
+                        <p className="text-sm text-destructive/90">Was Due: {formatDate(dueDate)}</p>
                       </div>
                     </div>
                     <div className="text-right">
