@@ -11,12 +11,14 @@ import { AddClientDialog } from "@/components/AddClientDialog";
 import { AddTransactionDialog } from "@/components/AddTransactionDialog";
 import { AddPaymentDialog } from "@/components/AddPaymentDialog";
 import { AlterDateDialog } from "@/components/AlterDateDialog";
-import type { Client, Transaction, TransactionWithClient, Payment } from "@/lib/types";
+import type { Client, Transaction, TransactionWithClient, Payment, ClientFromFirestore, TransactionFromFirestore } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { differenceInCalendarDays } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { ClientListDialog } from "@/components/ClientListDialog";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, addDoc, updateDoc, doc, Timestamp, writeBatch, getDocs, query, where } from "firebase/firestore";
 
 export default function Home() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -34,33 +36,29 @@ export default function Home() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const initialClients: Client[] = [
-      { id: "1", name: "John Doe", phone: "9876543210", address: "123 Main St, Mumbai" },
-      { id: "2", name: "Jane Smith", phone: "9876543211", address: "456 Park Ave, Delhi" },
-      { id: "3", name: "Peter Jones", phone: "9876543212", address: "789 Ocean Blvd, Chennai" },
-    ];
-    setClients(initialClients);
+    const unsubscribeClients = onSnapshot(collection(db, "clients"), (snapshot) => {
+      const clientsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Client));
+      setClients(clientsData);
+    });
 
-    const today = new Date();
-    const initialTransactions: Transaction[] = [
-      // Due Today
-      { id: "t1", clientId: "1", principal: 1000, interest: 100, dueDate: new Date(today), creationDate: new Date(new Date().setDate(today.getDate() - 30)), status: 'pending', payments: [] },
-      // Due in the future
-      { id: "t2", clientId: "2", principal: 5000, interest: 250, dueDate: new Date(new Date().setDate(today.getDate() + 5)), creationDate: new Date(), status: 'pending', payments: [] },
-      // Paid
-      { id: "t3", clientId: "1", principal: 200, interest: 10, dueDate: new Date(new Date().setDate(today.getDate() - 10)), creationDate: new Date(new Date().setDate(today.getDate() - 40)), status: 'paid', payments: [] },
-       // Due Today
-      { id: "t4", clientId: "3", principal: 1500, interest: 75, dueDate: new Date(today), creationDate: new Date(new Date().setDate(today.getDate() - 20)), status: 'pending', payments: [], interestType: 'rate', interestRate: 12 },
-      // Missed - 1 day ago
-      { id: "t5", clientId: "2", principal: 700, interest: 70, dueDate: new Date(new Date().setDate(today.getDate() - 1)), creationDate: new Date(new Date().setDate(today.getDate() - 15)), status: 'pending', payments: [] },
-      // Missed - 2 days ago
-      { id: "t6", clientId: "3", principal: 300, interest: 30, dueDate: new Date(new Date().setDate(today.getDate() - 2)), creationDate: new Date(new Date().setDate(today.getDate() - 25)), status: 'pending', payments: [] },
-      // Missed - 3 days ago
-      { id: "t7", clientId: "1", principal: 900, interest: 90, dueDate: new Date(new Date().setDate(today.getDate() - 3)), creationDate: new Date(new Date().setDate(today.getDate() - 35)), status: 'pending', payments: [] },
-       // Missed - 4 days ago (should not show up in missed list)
-      { id: "t8", clientId: "2", principal: 100, interest: 10, dueDate: new Date(new Date().setDate(today.getDate() - 4)), creationDate: new Date(new Date().setDate(today.getDate() - 45)), status: 'pending', payments: [] },
-    ];
-    setTransactions(initialTransactions);
+    const unsubscribeTransactions = onSnapshot(collection(db, "transactions"), (snapshot) => {
+      const transactionsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          dueDate: (data.dueDate as Timestamp).toDate(),
+          creationDate: (data.creationDate as Timestamp).toDate(),
+          payments: (data.payments || []).map((p: any) => ({ ...p, date: (p.date as Timestamp).toDate() })),
+        } as Transaction;
+      });
+      setTransactions(transactionsData);
+    });
+
+    return () => {
+      unsubscribeClients();
+      unsubscribeTransactions();
+    };
   }, []);
 
   const transactionsWithClient = useMemo(() => {
@@ -81,12 +79,12 @@ export default function Home() {
   }, [transactionsWithClient]);
 
 
-  const handleAddClient = (client: Omit<Client, 'id'>) => {
-    const existingClient = clients.find(
-      (c) => c.name.toLowerCase() === client.name.toLowerCase()
-    );
+  const handleAddClient = async (client: ClientFromFirestore) => {
+    const q = query(collection(db, "clients"), where("name", "==", client.name));
+    const querySnapshot = await getDocs(q);
 
-    if (existingClient) {
+    if (!querySnapshot.empty) {
+      const existingClient = { id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() } as Client;
       toast({
         title: "Client Exists",
         description: `"${client.name}" already exists. Opening a new transaction for them.`,
@@ -95,8 +93,7 @@ export default function Home() {
       setPreselectedClientId(existingClient.id);
       setAddTransactionOpen(true);
     } else {
-      const newClient = { ...client, id: (clients.length + 1).toString() };
-      setClients(prev => [...prev, newClient]);
+      const newClientRef = await addDoc(collection(db, "clients"), client);
       toast({
         title: "Client Added",
         description: `${client.name} has been successfully added.`,
@@ -104,39 +101,37 @@ export default function Home() {
       setAddClientOpen(false);
 
       if (isAddingClientFromTransaction) {
-        setPreselectedClientId(newClient.id);
+        setPreselectedClientId(newClientRef.id);
         setAddTransactionOpen(true);
         setIsAddingClientFromTransaction(false);
       }
     }
   };
 
-  const handleAddTransaction = (transaction: Omit<Transaction, 'id' | 'payments' | 'creationDate'>) => {
-    const existingPendingLoan = transactions.find(
-      (t) => t.clientId === transaction.clientId && t.status === 'pending'
-    );
+  const handleAddTransaction = async (transaction: Omit<Transaction, "id" | "payments" | "creationDate">) => {
+    const q = query(collection(db, "transactions"), where("clientId", "==", transaction.clientId), where("status", "==", "pending"));
+    const querySnapshot = await getDocs(q);
+    
+    if (!querySnapshot.empty) {
+      const existingLoanDoc = querySnapshot.docs[0];
+      const existingLoan = existingLoanDoc.data() as Transaction;
+      const loanRef = doc(db, "transactions", existingLoanDoc.id);
 
-    if (existingPendingLoan) {
-      setTransactions(prev => prev.map(t => {
-        if (t.id === existingPendingLoan.id) {
-          return {
-            ...t,
-            principal: t.principal + transaction.principal,
-            interest: t.interest + transaction.interest,
-            dueDate: transaction.dueDate,
-            interestType: 'amount', 
-            interestRate: undefined,
-          };
-        }
-        return t;
-      }));
+      await updateDoc(loanRef, {
+        principal: existingLoan.principal + transaction.principal,
+        interest: existingLoan.interest + transaction.interest,
+        dueDate: transaction.dueDate,
+        interestType: 'amount', 
+        interestRate: undefined,
+      });
+
       toast({
         title: "Loan Updated",
         description: `The new amount has been added to the client's existing pending loan.`,
       });
     } else {
-      const newTransaction: Transaction = { ...transaction, id: `t${transactions.length + 1}`, creationDate: new Date(), payments: [] };
-      setTransactions(prev => [...prev, newTransaction]);
+      const newTransaction: TransactionFromFirestore = { ...transaction, creationDate: new Date(), payments: [] };
+      await addDoc(collection(db, "transactions"), newTransaction);
       toast({
         title: "Transaction Added",
         description: "The new loan has been successfully recorded.",
@@ -144,8 +139,9 @@ export default function Home() {
     }
   };
 
-  const handleUpdateTransactionStatus = (id: string, status: 'paid' | 'pending') => {
-    setTransactions(prev => prev.map(t => t.id === id ? { ...t, status } : t));
+  const handleUpdateTransactionStatus = async (id: string, status: 'paid' | 'pending') => {
+    const transactionRef = doc(db, "transactions", id);
+    await updateDoc(transactionRef, { status });
   };
 
   const handleOpenAddPayment = (transactionId: string | null) => {
@@ -153,40 +149,45 @@ export default function Home() {
     setAddPaymentOpen(true);
   };
   
-  const handleAddPayment = ({ transactionId, amount }: { transactionId: string; amount: number }) => {
+  const handleAddPayment = async ({ transactionId, amount }: { transactionId: string; amount: number }) => {
     if (!transactionId) return;
 
-    setTransactions(prev => prev.map(t => {
-      if (t.id === transactionId) {
-        const newPayment: Payment = { id: `p${(t.payments?.length || 0) + 1}`, amount, date: new Date() };
-        const updatedPayments = [...(t.payments || []), newPayment];
-        const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amount, 0);
-        const totalDue = t.principal + t.interest;
-        const status = totalPaid >= totalDue ? 'paid' : 'pending';
-        return { ...t, payments: updatedPayments, status };
-      }
-      return t;
-    }));
+    const transactionRef = doc(db, "transactions", transactionId);
+    const transaction = transactions.find(t => t.id === transactionId);
+    if (!transaction) return;
+
+    const newPayment: Payment = { id: `p${(transaction.payments?.length || 0) + 1}`, amount, date: new Date() };
+    const updatedPayments = [...(transaction.payments || []), newPayment];
+    const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amount, 0);
+    const totalDue = transaction.principal + transaction.interest;
+    const status = totalPaid >= totalDue ? 'paid' : 'pending';
+    
+    // Firestore expects plain objects, so convert Dates to Timestamps for payments
+    const paymentsForFirestore = updatedPayments.map(p => ({ ...p, date: Timestamp.fromDate(p.date instanceof Date ? p.date : p.date.toDate()) }));
+
+    await updateDoc(transactionRef, { payments: paymentsForFirestore, status });
   };
 
-  const handleAlterDate = ({ newDate, recalculateInterest }: { newDate: Date; recalculateInterest: boolean }) => {
+  const handleAlterDate = async ({ newDate, recalculateInterest }: { newDate: Date; recalculateInterest: boolean }) => {
     if (!selectedTransactionId) return;
-    setTransactions(prev => prev.map(t => {
-      if (t.id === selectedTransactionId) {
-        const creationDate = t.creationDate instanceof Date ? t.creationDate : t.creationDate.toDate();
-        if (recalculateInterest && t.interestType === 'rate' && t.interestRate) {
-          const daysDiff = differenceInCalendarDays(newDate, creationDate);
-          if (daysDiff >= 0) {
-            const annualRateAsDecimal = t.interestRate / 100;
-            let newInterest = t.principal * annualRateAsDecimal * (daysDiff / 365);
-            newInterest = Math.ceil(newInterest);
-            return { ...t, dueDate: newDate, interest: newInterest };
-          }
-        }
-        return { ...t, dueDate: newDate };
+    const transactionRef = doc(db, "transactions", selectedTransactionId);
+    const transaction = transactions.find(t => t.id === selectedTransactionId);
+    if (!transaction) return;
+
+    let updateData: any = { dueDate: newDate };
+    
+    const creationDate = transaction.creationDate instanceof Date ? transaction.creationDate : transaction.creationDate.toDate();
+
+    if (recalculateInterest && transaction.interestType === 'rate' && transaction.interestRate) {
+      const daysDiff = differenceInCalendarDays(newDate, creationDate);
+      if (daysDiff >= 0) {
+        const annualRateAsDecimal = transaction.interestRate / 100;
+        let newInterest = transaction.principal * annualRateAsDecimal * (daysDiff / 365);
+        newInterest = Math.ceil(newInterest);
+        updateData.interest = newInterest;
       }
-      return t;
-    }));
+    }
+    await updateDoc(transactionRef, updateData);
   };
 
   const handleOpenAlterDate = (transactionId: string) => {

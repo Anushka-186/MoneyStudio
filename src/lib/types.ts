@@ -29,3 +29,7 @@ export interface Transaction {
 export interface TransactionWithClient extends Transaction {
   clientName: string;
 }
+
+// Add Firestore-specific types
+export type ClientFromFirestore = Omit<Client, 'id'>;
+export type TransactionFromFirestore = Omit<Transaction, 'id'>;

@@ -21,7 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import type { Client } from "@/lib/types";
+import type { ClientFromFirestore } from "@/lib/types";
 import { Textarea } from "@/components/ui/textarea";
 
 const clientSchema = z.object({
@@ -35,7 +35,7 @@ type ClientFormValues = z.infer<typeof clientSchema>;
 type AddClientDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddClient: (client: Omit<Client, "id">) => void;
+  onAddClient: (client: ClientFromFirestore) => void;
 };
 
 export function AddClientDialog({ isOpen, onOpenChange, onAddClient }: AddClientDialogProps) {
