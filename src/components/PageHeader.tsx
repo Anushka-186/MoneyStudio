@@ -14,9 +14,12 @@ export function PageHeader({ onAddClient, onAddPayment }: PageHeaderProps) {
     <header className="sticky top-0 z-30 flex flex-col gap-2 border-b bg-background p-4">
       <div className="flex w-full items-center justify-center gap-3">
         <Landmark className="h-8 w-8 text-primary" />
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-          Billionaire
-        </h1>
+        <div className="text-center">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+            Billionaire
+            </h1>
+            <p className="text-sm text-muted-foreground">Your personal loan tracking assistant.</p>
+        </div>
       </div>
       <div className="flex w-full items-center justify-between">
         <Button variant="outline" onClick={onAddClient} size="sm">
