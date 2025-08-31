@@ -1,6 +1,6 @@
 # LoanTrack
 
-LoanTrack is a Next.js application designed to help you manage and track loans efficiently, built with simplicity and clarity in mind.
+LoanTrack is a simple, yet powerful Next.js application designed to help you manage and track personal or small business loans with ease. Stop juggling spreadsheets and notebooks—LoanTrack provides a clear, centralized, and automated way to stay on top of your lending.
 
 ## The Problem
 

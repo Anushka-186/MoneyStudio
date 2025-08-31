@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: 'Billionaire',
-  description: 'Track your loans with ease.',
+  title: 'LoanTrack - Your Personal Loan Manager',
+  description: 'Effortlessly track loans, manage clients, and monitor payments with LoanTrack. The simple solution for managing your lending.',
 };
 
 export default function RootLayout({
