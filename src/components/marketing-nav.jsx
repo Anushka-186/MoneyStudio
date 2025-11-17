@@ -19,7 +19,11 @@ function Logo() {
 
 export function MarketingNav() {
   const pathname = usePathname();
-  const { user, signOut: handleSignOut } = useAuth();
+  const { user, logOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await logOut();
+  };
 
   const navLinks = [
     { href: "/get-started", label: "Get Started" },

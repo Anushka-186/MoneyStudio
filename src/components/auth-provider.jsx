@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
     loading,
     signUp,
     signIn,
-    signOut: logOut,
+    logOut,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
