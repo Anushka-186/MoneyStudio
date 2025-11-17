@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Moon, Rocket } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function LandingPage() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-300">
             <Link href="#get-started" className="hover:text-white transition-colors">Get Started</Link>
             <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="#team" className="hover:text-white transition-colors">Team</Link>
+            <Link href="/team" className="hover:text-white transition-colors">Team</Link>
             <Link href="#review" className="hover:text-white transition-colors">Review</Link>
           </nav>
           <div className="flex items-center gap-4">

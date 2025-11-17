@@ -3,5 +3,27 @@
     "src": "https://picsum.photos/seed/money/1920/1080",
     "alt": "Background image of US dollar bills.",
     "aiHint": "money finance"
+  },
+  "team": {
+    "anjali": {
+      "src": "https://picsum.photos/seed/anjali/400/400",
+      "alt": "Anjali Gupta",
+      "aiHint": "woman person"
+    },
+    "anushka": {
+      "src": "https://picsum.photos/seed/anushka/400/400",
+      "alt": "Anushka",
+      "aiHint": "woman person"
+    },
+    "bhoomi": {
+      "src": "https://picsum.photos/seed/bhoomi/400/400",
+      "alt": "Bhoomi Sharma",
+      "aiHint": "woman person"
+    },
+    "charanpreet": {
+      "src": "https://picsum.photos/seed/charanpreet/400/400",
+      "alt": "Charanpreet Kaur",
+      "aiHint": "woman person"
+    }
   }
 }
