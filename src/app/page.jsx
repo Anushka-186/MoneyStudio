@@ -23,7 +23,7 @@ export default function LandingPage() {
         <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
           <Logo />
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-300">
-            <Link href="#get-started" className="hover:text-white transition-colors">Get Started</Link>
+            <Link href="/get-started" className="hover:text-white transition-colors">Get Started</Link>
             <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
             <Link href="/team" className="hover:text-white transition-colors">Team</Link>
             <Link href="/review" className="hover:text-white transition-colors">Review</Link>

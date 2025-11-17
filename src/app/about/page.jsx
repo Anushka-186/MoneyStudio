@@ -34,7 +34,7 @@ export default function AboutPage() {
             <span className="text-xl font-bold text-gray-900">MoneyHive</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
-            <Link href="/#get-started" className="hover:text-blue-600 transition-colors">Get Started</Link>
+            <Link href="/get-started" className="hover:text-blue-600 transition-colors">Get Started</Link>
             <Link href="/about" className="text-blue-600 font-semibold transition-colors">About Us</Link>
             <Link href="/team" className="hover:text-blue-600 transition-colors">Team</Link>
             <Link href="/review" className="hover:text-blue-600 transition-colors">Review</Link>
