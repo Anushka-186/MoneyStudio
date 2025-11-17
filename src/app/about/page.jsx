@@ -37,7 +37,7 @@ export default function AboutPage() {
             <Link href="/#get-started" className="hover:text-blue-600 transition-colors">Get Started</Link>
             <Link href="/about" className="text-blue-600 font-semibold transition-colors">About Us</Link>
             <Link href="/team" className="hover:text-blue-600 transition-colors">Team</Link>
-            <Link href="/#review" className="hover:text-blue-600 transition-colors">Review</Link>
+            <Link href="/review" className="hover:text-blue-600 transition-colors">Review</Link>
           </nav>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" className="text-gray-600 hover:bg-gray-200 hover:text-gray-900">

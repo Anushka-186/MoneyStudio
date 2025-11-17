@@ -25,5 +25,27 @@
       "alt": "Charanpreet Kaur",
       "aiHint": "woman person"
     }
+  },
+  "reviews": {
+    "user1": {
+      "src": "https://picsum.photos/seed/user1/100/100",
+      "alt": "Rohan Sharma",
+      "aiHint": "man person"
+    },
+    "user2": {
+      "src": "https://picsum.photos/seed/user2/100/100",
+      "alt": "Priya Mehta",
+      "aiHint": "woman person"
+    },
+    "user3": {
+      "src": "https://picsum.photos/seed/user3/100/100",
+      "alt": "Amit Patel",
+      "aiHint": "man person"
+    },
+    "user4": {
+      "src": "https://picsum.photos/seed/user4/100/100",
+      "alt": "New user",
+      "aiHint": "person avatar"
+    }
   }
 }

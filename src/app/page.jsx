@@ -26,7 +26,7 @@ export default function LandingPage() {
             <Link href="#get-started" className="hover:text-white transition-colors">Get Started</Link>
             <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
             <Link href="/team" className="hover:text-white transition-colors">Team</Link>
-            <Link href="#review" className="hover:text-white transition-colors">Review</Link>
+            <Link href="/review" className="hover:text-white transition-colors">Review</Link>
           </nav>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" className="text-gray-300 hover:bg-gray-800 hover:text-white">
