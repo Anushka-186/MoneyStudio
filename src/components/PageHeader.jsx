@@ -11,7 +11,7 @@ export function PageHeader({ onAddClient, onAddPayment }) {
         <Landmark className="h-8 w-8 text-primary" />
         <div className="text-center">
             <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-            LoanTrack
+            MoneyHive
             </h1>
             <p className="text-sm text-muted-foreground">Your personal loan tracking assistant.</p>
         </div>
