@@ -23,8 +23,8 @@ export default function LoginPage() {
   const handleLogin = (e) => {
     e.preventDefault();
     setLoading(true);
-    // Directly navigate to dashboard to bypass login issues
-    router.push('/dashboard');
+    // Directly navigate to the main page to bypass login issues
+    router.push('/');
   };
 
   return (
