@@ -38,10 +38,10 @@ export function AuthProvider({ children }) {
       return userCredential;
     } catch (error) {
       // If user already exists, we can just ignore the error during sign up
-      // as we will log them in.
+      // as the user will be logged in on the login page.
       if (error.code === 'auth/email-already-in-use') {
         console.log("User already exists, proceeding to login.");
-        return signIn(email, password);
+        return;
       }
       throw error;
     }
