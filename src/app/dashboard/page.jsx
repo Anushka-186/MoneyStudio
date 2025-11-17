@@ -62,12 +62,14 @@ export default function DashboardPage() {
       const unsubscribeTransactions = onSnapshot(userTransactionsCollection, (snapshot) => {
         const transactionsData = snapshot.docs.map(doc => {
           const data = doc.data();
+          const creationDate = data.creationDate?.toDate ? data.creationDate.toDate() : new Date();
+          const dueDate = data.dueDate?.toDate ? data.dueDate.toDate() : new Date();
           return {
             id: doc.id,
             ...data,
-            dueDate: (data.dueDate).toDate(),
-            creationDate: (data.creationDate).toDate(),
-            payments: (data.payments || []).map((p) => ({ ...p, date: (p.date).toDate() })),
+            dueDate: dueDate,
+            creationDate: creationDate,
+            payments: (data.payments || []).map((p) => ({ ...p, date: p.date?.toDate ? p.date.toDate() : new Date() })),
           };
         });
         setTransactions(transactionsData);
@@ -77,8 +79,10 @@ export default function DashboardPage() {
         unsubscribeClients();
         unsubscribeTransactions();
       };
+    } else if (!authLoading) {
+      setLoading(false);
     }
-  }, [user]);
+  }, [user, authLoading]);
 
   const transactionsWithClient = useMemo(() => {
     const clientMap = new Map(clients.map(c => [c.id, c.name]));
@@ -86,13 +90,13 @@ export default function DashboardPage() {
       .map(t => ({
         ...t,
         clientName: clientMap.get(t.clientId) || "Unknown Client"
-      }))
+      }));
   }, [clients, transactions]);
 
   const sortedTransactionsWithClient = useMemo(() => {
     return [...transactionsWithClient].sort((a, b) => {
-        const dateA = a.creationDate instanceof Date ? a.creationDate : a.creationDate.toDate();
-        const dateB = b.creationDate instanceof Date ? b.creationDate : b.creationDate.toDate();
+        const dateA = a.creationDate;
+        const dateB = b.creationDate;
         return dateB.getTime() - dateA.getTime();
     });
   }, [transactionsWithClient]);
@@ -151,7 +155,7 @@ export default function DashboardPage() {
       await updateDoc(loanRef, {
         principal: existingLoan.principal + transaction.principal,
         interest: existingLoan.interest + transaction.interest,
-        dueDate: transaction.dueDate,
+        dueDate: Timestamp.fromDate(transaction.dueDate),
         interestType: 'amount', 
         interestRate: undefined,
       });
@@ -161,7 +165,12 @@ export default function DashboardPage() {
         description: `The new amount has been added to the client's existing pending loan.`,
       });
     } else {
-      const newTransaction = { ...transaction, creationDate: new Date(), payments: [] };
+      const newTransaction = { 
+        ...transaction, 
+        creationDate: Timestamp.now(), 
+        dueDate: Timestamp.fromDate(transaction.dueDate),
+        payments: [] 
+      };
       await addDoc(transactionsRef, newTransaction);
       toast({
         title: "Transaction Added",
@@ -187,15 +196,13 @@ export default function DashboardPage() {
     const transaction = transactions.find(t => t.id === transactionId);
     if (!transaction) return;
 
-    const newPayment = { id: `p${(transaction.payments?.length || 0) + 1}`, amount, date: new Date() };
+    const newPayment = { id: `p${(transaction.payments?.length || 0) + 1}`, amount, date: Timestamp.now() };
     const updatedPayments = [...(transaction.payments || []), newPayment];
     const totalPaid = updatedPayments.reduce((sum, p) => sum + p.amount, 0);
     const totalDue = transaction.principal + transaction.interest;
     const status = totalPaid >= totalDue ? 'paid' : 'pending';
     
-    const paymentsForFirestore = updatedPayments.map(p => ({ ...p, date: Timestamp.fromDate(p.date instanceof Date ? p.date : p.date.toDate()) }));
-
-    await updateDoc(transactionRef, { payments: paymentsForFirestore, status });
+    await updateDoc(transactionRef, { payments: updatedPayments, status });
   };
 
   const handleAlterDate = async ({ newDate, recalculateInterest }) => {
@@ -204,9 +211,9 @@ export default function DashboardPage() {
     const transaction = transactions.find(t => t.id === selectedTransactionId);
     if (!transaction) return;
 
-    let updateData = { dueDate: newDate };
+    let updateData = { dueDate: Timestamp.fromDate(newDate) };
     
-    const creationDate = transaction.creationDate instanceof Date ? transaction.creationDate : transaction.creationDate.toDate();
+    const creationDate = transaction.creationDate;
 
     if (recalculateInterest && transaction.interestType === 'rate' && transaction.interestRate) {
       const daysDiff = differenceInCalendarDays(newDate, creationDate);
@@ -263,7 +270,7 @@ export default function DashboardPage() {
     transactionsWithClient.find(t => t.id === selectedTransactionId)
   , [transactionsWithClient, selectedTransactionId]);
 
-  if (authLoading || loading) {
+  if (authLoading || (loading && !clients.length)) {
     return (
       <div className="flex min-h-screen w-full flex-col bg-muted/40 p-4 sm:p-6 md:p-8">
         <div className="flex flex-col gap-2 border-b bg-background p-4 sticky top-0 z-30">
@@ -341,6 +348,7 @@ export default function DashboardPage() {
       <AddClientDialog
         isOpen={isAddClientOpen}
         onOpenChange={(isOpen) => {
+          setAddClientOpen(isOpen);
           if (!isOpen && isAddingClientFromTransaction) {
             setAddTransactionOpen(true);
             setIsAddingClientFromTransaction(false);
