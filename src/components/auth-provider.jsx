@@ -9,7 +9,7 @@ import {
   signOut 
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 
 const AuthContext = createContext(null);
 
@@ -27,14 +27,24 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signUp = async (email, password) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-    // Create a document for the new user in Firestore
-    await setDoc(doc(db, "users", user.uid), {
-      email: user.email,
-      createdAt: new Date(),
-    });
-    return userCredential;
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      // Create a document for the new user in Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        createdAt: new Date(),
+      });
+      return userCredential;
+    } catch (error) {
+      // If user already exists, we can just ignore the error during sign up
+      // as we will log them in.
+      if (error.code === 'auth/email-already-in-use') {
+        console.log("User already exists, proceeding to login.");
+        return signIn(email, password);
+      }
+      throw error;
+    }
   };
 
   const signIn = (email, password) => {

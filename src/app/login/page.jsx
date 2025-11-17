@@ -13,8 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { MarketingNav } from '@/components/marketing-nav';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('m@example.com');
+  const [password, setPassword] = useState('123');
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function LoginPage() {
             <CardDescription>
               Enter your email below to login to your account.
               <br/>
-              Use <span className="font-semibold text-primary">user@loantrack.com</span> & <span className="font-semibold text-primary">password123</span>
+              Use <span className="font-semibold text-primary">m@example.com</span> & <span className="font-semibold text-primary">123</span>
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleLogin}>
