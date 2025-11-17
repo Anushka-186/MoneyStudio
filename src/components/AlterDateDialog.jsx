@@ -66,9 +66,8 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
     }
   }, [dueDateValue]);
 
-  if (!transaction) return null;
-
   const onSubmit = (data) => {
+    if (!transaction) return;
     onAlterDate({ 
         newDate: data.dueDate, 
         recalculateInterest: transaction.interestType === 'rate' && recalculateInterest 
@@ -80,6 +79,7 @@ export function AlterDateDialog({ isOpen, onOpenChange, onAlterDate, transaction
     onOpenChange(false);
   };
   
+  if (!transaction) return null;
   const transactionDueDate = transaction.dueDate instanceof Date ? transaction.dueDate : transaction.dueDate.toDate();
 
 

@@ -173,7 +173,7 @@ export function AddPaymentDialog({ isOpen, onOpenChange, onAddPayment, clients, 
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a pending loan" />
-                        </Trigger>
+                        </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {pendingTransactionsForClient.length > 0 ? (
