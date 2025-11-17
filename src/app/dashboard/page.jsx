@@ -341,7 +341,6 @@ export default function DashboardPage() {
       <AddClientDialog
         isOpen={isAddClientOpen}
         onOpenChange={(isOpen) => {
-          setAddClientOpen(isOpen);
           if (!isOpen && isAddingClientFromTransaction) {
             setAddTransactionOpen(true);
             setIsAddingClientFromTransaction(false);
@@ -395,3 +394,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
