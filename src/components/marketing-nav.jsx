@@ -26,6 +26,7 @@ export function MarketingNav() {
   };
 
   const navLinks = [
+    { href: "/", label: "Home" },
     { href: "/get-started", label: "Get Started" },
     { href: "/about", label: "About Us" },
     { href: "/team", label: "Team" },
