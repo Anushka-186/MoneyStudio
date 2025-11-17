@@ -2,6 +2,8 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from 'next/navigation';
+import { useAuth } from "@/components/auth-provider";
 import { DollarSign, Users, TrendingUp, TrendingDown, Wallet, PlusCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
@@ -18,10 +20,16 @@ import { Button } from "@/components/ui/button";
 import { ClientListDialog } from "@/components/ClientListDialog";
 import { db } from "@/lib/firebase";
 import { collection, onSnapshot, addDoc, updateDoc, doc, Timestamp, getDocs, query, where } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default function Home() {
+export default function DashboardPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  
   const [clients, setClients] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
   const [isAddClientOpen, setAddClientOpen] = useState(false);
   const [isClientListOpen, setClientListOpen] = useState(false);
   const [isAddTransactionOpen, setAddTransactionOpen] = useState(false);
@@ -35,30 +43,42 @@ export default function Home() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const unsubscribeClients = onSnapshot(collection(db, "clients"), (snapshot) => {
-      const clientsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setClients(clientsData);
-    });
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, authLoading, router]);
 
-    const unsubscribeTransactions = onSnapshot(collection(db, "transactions"), (snapshot) => {
-      const transactionsData = snapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          dueDate: (data.dueDate).toDate(),
-          creationDate: (data.creationDate).toDate(),
-          payments: (data.payments || []).map((p) => ({ ...p, date: (p.date).toDate() })),
-        };
-      });
-      setTransactions(transactionsData);
-    });
+  useEffect(() => {
+    if (user) {
+      const userClientsCollection = collection(db, "users", user.uid, "clients");
+      const userTransactionsCollection = collection(db, "users", user.uid, "transactions");
 
-    return () => {
-      unsubscribeClients();
-      unsubscribeTransactions();
-    };
-  }, []);
+      const unsubscribeClients = onSnapshot(userClientsCollection, (snapshot) => {
+        const clientsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setClients(clientsData);
+        setLoading(false);
+      }, () => setLoading(false));
+
+      const unsubscribeTransactions = onSnapshot(userTransactionsCollection, (snapshot) => {
+        const transactionsData = snapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            dueDate: (data.dueDate).toDate(),
+            creationDate: (data.creationDate).toDate(),
+            payments: (data.payments || []).map((p) => ({ ...p, date: (p.date).toDate() })),
+          };
+        });
+        setTransactions(transactionsData);
+      }, () => setLoading(false));
+
+      return () => {
+        unsubscribeClients();
+        unsubscribeTransactions();
+      };
+    }
+  }, [user]);
 
   const transactionsWithClient = useMemo(() => {
     const clientMap = new Map(clients.map(c => [c.id, c.name]));
@@ -78,8 +98,19 @@ export default function Home() {
   }, [transactionsWithClient]);
 
 
+  const getCollectionRef = (collectionName) => {
+    if (!user) throw new Error("User not authenticated");
+    return collection(db, "users", user.uid, collectionName);
+  }
+
+  const getDocRef = (collectionName, docId) => {
+    if (!user) throw new Error("User not authenticated");
+    return doc(db, "users", user.uid, collectionName, docId);
+  }
+
   const handleAddClient = async (client) => {
-    const q = query(collection(db, "clients"), where("name", "==", client.name));
+    const clientsRef = getCollectionRef("clients");
+    const q = query(clientsRef, where("name", "==", client.name));
     const querySnapshot = await getDocs(q);
 
     if (!querySnapshot.empty) {
@@ -92,7 +123,7 @@ export default function Home() {
       setPreselectedClientId(existingClient.id);
       setAddTransactionOpen(true);
     } else {
-      const newClientRef = await addDoc(collection(db, "clients"), client);
+      const newClientRef = await addDoc(clientsRef, client);
       toast({
         title: "Client Added",
         description: `${client.name} has been successfully added.`,
@@ -108,13 +139,14 @@ export default function Home() {
   };
 
   const handleAddTransaction = async (transaction) => {
-    const q = query(collection(db, "transactions"), where("clientId", "==", transaction.clientId), where("status", "==", "pending"));
+    const transactionsRef = getCollectionRef("transactions");
+    const q = query(transactionsRef, where("clientId", "==", transaction.clientId), where("status", "==", "pending"));
     const querySnapshot = await getDocs(q);
     
     if (!querySnapshot.empty) {
       const existingLoanDoc = querySnapshot.docs[0];
       const existingLoan = existingLoanDoc.data();
-      const loanRef = doc(db, "transactions", existingLoanDoc.id);
+      const loanRef = getDocRef("transactions", existingLoanDoc.id);
 
       await updateDoc(loanRef, {
         principal: existingLoan.principal + transaction.principal,
@@ -130,7 +162,7 @@ export default function Home() {
       });
     } else {
       const newTransaction = { ...transaction, creationDate: new Date(), payments: [] };
-      await addDoc(collection(db, "transactions"), newTransaction);
+      await addDoc(transactionsRef, newTransaction);
       toast({
         title: "Transaction Added",
         description: "The new loan has been successfully recorded.",
@@ -139,7 +171,7 @@ export default function Home() {
   };
 
   const handleUpdateTransactionStatus = async (id, status) => {
-    const transactionRef = doc(db, "transactions", id);
+    const transactionRef = getDocRef("transactions", id);
     await updateDoc(transactionRef, { status });
   };
 
@@ -151,7 +183,7 @@ export default function Home() {
   const handleAddPayment = async ({ transactionId, amount }) => {
     if (!transactionId) return;
 
-    const transactionRef = doc(db, "transactions", transactionId);
+    const transactionRef = getDocRef("transactions", transactionId);
     const transaction = transactions.find(t => t.id === transactionId);
     if (!transaction) return;
 
@@ -161,7 +193,6 @@ export default function Home() {
     const totalDue = transaction.principal + transaction.interest;
     const status = totalPaid >= totalDue ? 'paid' : 'pending';
     
-    // Firestore expects plain objects, so convert Dates to Timestamps for payments
     const paymentsForFirestore = updatedPayments.map(p => ({ ...p, date: Timestamp.fromDate(p.date instanceof Date ? p.date : p.date.toDate()) }));
 
     await updateDoc(transactionRef, { payments: paymentsForFirestore, status });
@@ -169,7 +200,7 @@ export default function Home() {
 
   const handleAlterDate = async ({ newDate, recalculateInterest }) => {
     if (!selectedTransactionId) return;
-    const transactionRef = doc(db, "transactions", selectedTransactionId);
+    const transactionRef = getDocRef("transactions", selectedTransactionId);
     const transaction = transactions.find(t => t.id === selectedTransactionId);
     if (!transaction) return;
 
@@ -231,6 +262,31 @@ export default function Home() {
   const selectedTransaction = useMemo(() => 
     transactionsWithClient.find(t => t.id === selectedTransactionId)
   , [transactionsWithClient, selectedTransactionId]);
+
+  if (authLoading || loading) {
+    return (
+      <div className="flex min-h-screen w-full flex-col bg-muted/40 p-4 sm:p-6 md:p-8">
+        <div className="flex flex-col gap-2 border-b bg-background p-4 sticky top-0 z-30">
+          <Skeleton className="h-8 w-32 mx-auto" />
+          <Skeleton className="h-4 w-48 mx-auto" />
+        </div>
+        <main className="flex flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-6 md:gap-8 md:p-8">
+          <Skeleton className="h-48 w-full" />
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+          </div>
+          <Skeleton className="h-96 w-full" />
+        </main>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return null; // or a login prompt
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">

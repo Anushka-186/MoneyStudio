@@ -1,5 +1,9 @@
+
 import './globals.css';
 import { cn } from "@/lib/utils";
+import { ThemeProvider } from '@/components/theme-provider';
+import { AuthProvider } from '@/components/auth-provider';
+import { Toaster } from "@/components/ui/toaster";
 
 export const metadata = {
   title: 'MoneyHive - Smart Loan Management',
@@ -19,7 +23,17 @@ export default function RootLayout({
       <body className={cn(
         "min-h-screen bg-background font-body antialiased",
       )}>
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AuthProvider>
+            {children}
+            <Toaster />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

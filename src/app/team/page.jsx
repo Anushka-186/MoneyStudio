@@ -3,12 +3,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Moon, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
 import placeholderImages from '@/lib/placeholder-images.json';
+import { MarketingNav } from '@/components/marketing-nav';
 
 const teamMembers = [
   {
@@ -34,7 +34,7 @@ const teamMembers = [
 ];
 
 const TeamMemberCard = ({ name, description, image }) => (
-  <Card className="bg-white shadow-lg rounded-lg transform hover:-translate-y-1 transition-transform duration-300 text-center p-6">
+  <Card className="bg-white dark:bg-card shadow-lg rounded-lg transform hover:-translate-y-1 transition-transform duration-300 text-center p-6">
     <CardContent className="flex flex-col items-center">
       <div className="relative w-32 h-32 mb-4">
         <Image
@@ -46,8 +46,8 @@ const TeamMemberCard = ({ name, description, image }) => (
           data-ai-hint={image.aiHint}
         />
       </div>
-      <h3 className="text-xl font-bold text-blue-600 mb-2">{name}</h3>
-      <p className="text-gray-600 text-sm">{description}</p>
+      <h3 className="text-xl font-bold text-blue-600 dark:text-blue-400 mb-2">{name}</h3>
+      <p className="text-gray-600 dark:text-gray-300 text-sm">{description}</p>
     </CardContent>
   </Card>
 );
@@ -60,31 +60,8 @@ export default function TeamPage() {
   );
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-800">
-      <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm border-b">
-        <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-md"></div>
-            <span className="text-xl font-bold text-gray-900">MoneyHive</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
-            <Link href="/get-started" className="hover:text-blue-600 transition-colors">Get Started</Link>
-            <Link href="/about" className="hover:text-blue-600 transition-colors">About Us</Link>
-            <Link href="/team" className="text-blue-600 font-semibold transition-colors">Team</Link>
-            <Link href="/review" className="hover:text-blue-600 transition-colors">Review</Link>
-          </nav>
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="text-gray-600 hover:bg-gray-200 hover:text-gray-900">
-              <Moon className="h-5 w-5" />
-              <span className="sr-only">Toggle theme</span>
-            </Button>
-            <Button variant="ghost" className="hidden sm:inline-flex text-gray-600 hover:bg-gray-200 hover:text-gray-900">Login</Button>
-            <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Link href="#">Sign Up</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-background text-gray-800 dark:text-gray-200">
+      <MarketingNav />
 
       <main className="flex-1 py-16 md:py-24">
         <div className="container mx-auto px-4 md:px-6">
@@ -112,10 +89,6 @@ export default function TeamPage() {
       <footer className="bg-gray-900 text-white py-6">
         <div className="container mx-auto px-4 md:px-6 flex justify-between items-center">
           <p className="text-sm">&copy; 2025 MoneyHive. All Rights Reserved.</p>
-          <Button variant="ghost" size="icon" className="text-gray-300 hover:bg-gray-800 hover:text-white">
-            <Moon className="h-5 w-5" />
-            <span className="sr-only">Toggle theme</span>
-          </Button>
         </div>
       </footer>
     </div>
