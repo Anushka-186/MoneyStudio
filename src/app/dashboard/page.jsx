@@ -43,46 +43,14 @@ export default function DashboardPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, authLoading, router]);
+    // This effect will run when the component mounts.
+    // If you need to fetch data based on a user, you'd do it here,
+    // but for now, we'll assume a "demo" or non-user-specific state.
+    // Let's simulate loading for a better user experience.
+    const timer = setTimeout(() => setLoading(false), 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
-  useEffect(() => {
-    if (user) {
-      const userClientsCollection = collection(db, "users", user.uid, "clients");
-      const userTransactionsCollection = collection(db, "users", user.uid, "transactions");
-
-      const unsubscribeClients = onSnapshot(userClientsCollection, (snapshot) => {
-        const clientsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setClients(clientsData);
-        setLoading(false);
-      }, () => setLoading(false));
-
-      const unsubscribeTransactions = onSnapshot(userTransactionsCollection, (snapshot) => {
-        const transactionsData = snapshot.docs.map(doc => {
-          const data = doc.data();
-          const creationDate = data.creationDate?.toDate ? data.creationDate.toDate() : new Date();
-          const dueDate = data.dueDate?.toDate ? data.dueDate.toDate() : new Date();
-          return {
-            id: doc.id,
-            ...data,
-            dueDate: dueDate,
-            creationDate: creationDate,
-            payments: (data.payments || []).map((p) => ({ ...p, date: p.date?.toDate ? p.date.toDate() : new Date() })),
-          };
-        });
-        setTransactions(transactionsData);
-      }, () => setLoading(false));
-
-      return () => {
-        unsubscribeClients();
-        unsubscribeTransactions();
-      };
-    } else if (!authLoading) {
-      setLoading(false);
-    }
-  }, [user, authLoading]);
 
   const transactionsWithClient = useMemo(() => {
     const clientMap = new Map(clients.map(c => [c.id, c.name]));
@@ -103,12 +71,22 @@ export default function DashboardPage() {
 
 
   const getCollectionRef = (collectionName) => {
-    if (!user) throw new Error("User not authenticated");
+    if (!user) {
+        // Since we are bypassing login, we can't use the user.uid.
+        // This is a temporary measure. In a real app, you would handle this differently.
+        // For now, let's hardcode a path or handle it gracefully.
+        // To avoid errors, we'll return a dummy reference or just prevent operations.
+        console.warn("User not authenticated. Using a default path which might be insecure or incorrect.");
+        return collection(db, "users", "demo-user", collectionName);
+    }
     return collection(db, "users", user.uid, collectionName);
   }
 
   const getDocRef = (collectionName, docId) => {
-    if (!user) throw new Error("User not authenticated");
+    if (!user) {
+        console.warn("User not authenticated. Using a default path which might be insecure or incorrect.");
+        return doc(db, "users", "demo-user", collectionName, docId);
+    }
     return doc(db, "users", user.uid, collectionName, docId);
   }
 
@@ -270,7 +248,7 @@ export default function DashboardPage() {
     transactionsWithClient.find(t => t.id === selectedTransactionId)
   , [transactionsWithClient, selectedTransactionId]);
 
-  if (authLoading || (loading && !clients.length)) {
+  if (loading) {
     return (
       <div className="flex min-h-screen w-full flex-col bg-muted/40 p-4 sm:p-6 md:p-8">
         <div className="flex flex-col gap-2 border-b bg-background p-4 sticky top-0 z-30">
@@ -289,10 +267,6 @@ export default function DashboardPage() {
         </main>
       </div>
     )
-  }
-
-  if (!user) {
-    return null; // or a login prompt
   }
 
   return (
